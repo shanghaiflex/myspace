@@ -3,6 +3,24 @@
   "model": "gpt-6.1-sol",
   "items": [
     {
+      "id": "sc:1853775033",
+      "source": "soundcloud",
+      "url": "https://soundcloud.com/user-643553014/wait-watch-this-w-jane-1",
+      "title": "Wait Watch This w/ Jane Remover 210624",
+      "artist": "Jane Remover",
+      "duration": 3612,
+      "artwork": "https://i1.sndcdn.com/artworks-gTahNhb3rruLN0yc-KH4ayg-t500x500.jpg",
+      "genre": null,
+      "published": "2024-06-21",
+      "nts": "https://www.nts.live/shows/jane-remover/episodes/jane-remover-21st-june-2024",
+      "reason": "Клубный поп и футворк в часовом сете Jane Remover на NTS. В треклисте — Charli XCX, PinkPantheress, Tinashe и SOPHIE.",
+      "wanted": "Jane Remover Wait Watch This",
+      "mood": "rhythmic",
+      "suggestedAt": "2026-12-03",
+      "verdict": "new",
+      "played": false
+    },
+    {
       "id": "sc:1640151660",
       "source": "soundcloud",
       "url": "https://soundcloud.com/user-612196404/wait-watch-this-w-jane-2",
