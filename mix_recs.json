@@ -3,6 +3,24 @@
   "model": "gpt-6.1-sol",
   "items": [
     {
+      "id": "sc:1640151660",
+      "source": "soundcloud",
+      "url": "https://soundcloud.com/user-612196404/wait-watch-this-w-jane-2",
+      "title": "Wait Watch This w/ Jane Remover 131023",
+      "artist": "Jane Remover",
+      "duration": 3613,
+      "artwork": "https://i1.sndcdn.com/artworks-NjwI0Zw2fqYi4lTB-qBf1qA-t500x500.jpg",
+      "genre": null,
+      "published": "2023-10-13",
+      "nts": "https://www.nts.live/shows/jane-remover/episodes/jane-remover-13th-october-2023",
+      "reason": "Часовой выпуск шоу Jane Remover на NTS от 13 октября 2023 года: глитч, гиперпоп и экспериментальные ремиксы.",
+      "wanted": "Jane Remover Wait Watch This",
+      "mood": "rhythmic",
+      "suggestedAt": "2026-12-03",
+      "verdict": "new",
+      "played": false
+    },
+    {
       "id": "sc:851793205",
       "source": "soundcloud",
       "url": "https://soundcloud.com/charvao/peshay-studio-set-1996",
