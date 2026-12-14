@@ -1159,9 +1159,9 @@
     },
     {
       "id": "PnhrARyJIU4",
-      "status": "new",
+      "status": "listened",
       "position": 0,
-      "listenedAt": null,
+      "listenedAt": "2026-12-07",
       "addedAt": "2026-09-06",
       "note": null,
       "title": "Бои гладиаторов и рыцарские турниры. Самые популярные и кровавые шоу Древнего Рима и Средних веков.",
@@ -1174,7 +1174,8 @@
         "PL4LDgp2NYb8mTw-dXd7xSnp4D6H_s0Pje"
       ],
       "source": "youtube",
-      "url": "https://www.youtube.com/watch?v=PnhrARyJIU4"
+      "url": "https://www.youtube.com/watch?v=PnhrARyJIU4",
+      "touchedAt": 1796621611
     },
     {
       "id": "9BvXbhNxazU",
@@ -1330,7 +1331,7 @@
     },
     {
       "id": "VGbbjoI59Xc",
-      "status": "new",
+      "status": "queued",
       "position": 0,
       "listenedAt": null,
       "addedAt": "2026-09-06",
@@ -1342,16 +1343,18 @@
       "live": false,
       "series": [
         "PL4LDgp2NYb8mo5AUEPfi5BwtgtuP4-pLd",
-        "PL4LDgp2NYb8mTw-dXd7xSnp4D6H_s0Pje"
+        "PL4LDgp2NYb8mTw-dXd7xSnp4D6H_s0Pje",
+        "custom:на-телефон-средневековье"
       ],
       "source": "youtube",
-      "url": "https://www.youtube.com/watch?v=VGbbjoI59Xc"
+      "url": "https://www.youtube.com/watch?v=VGbbjoI59Xc",
+      "queuedAt": 1797274047
     },
     {
       "id": "yJxNcO27Ea8",
-      "status": "new",
-      "position": 0,
-      "listenedAt": null,
+      "status": "listened",
+      "position": 13390,
+      "listenedAt": "2026-12-13",
       "addedAt": "2026-09-06",
       "note": null,
       "title": "Семейная жизнь в Средние века.",
@@ -1365,11 +1368,12 @@
         "custom:на-телефон-средневековье"
       ],
       "source": "youtube",
-      "url": "https://www.youtube.com/watch?v=yJxNcO27Ea8"
+      "url": "https://www.youtube.com/watch?v=yJxNcO27Ea8",
+      "touchedAt": 1797174727
     },
     {
       "id": "a8FxWi8ttnU",
-      "status": "new",
+      "status": "queued",
       "position": 0,
       "listenedAt": null,
       "addedAt": "2026-09-06",
@@ -1381,10 +1385,12 @@
       "live": false,
       "series": [
         "PL4LDgp2NYb8mo5AUEPfi5BwtgtuP4-pLd",
-        "PL4LDgp2NYb8mTw-dXd7xSnp4D6H_s0Pje"
+        "PL4LDgp2NYb8mTw-dXd7xSnp4D6H_s0Pje",
+        "custom:на-телефон-средневековье"
       ],
       "source": "youtube",
-      "url": "https://www.youtube.com/watch?v=a8FxWi8ttnU"
+      "url": "https://www.youtube.com/watch?v=a8FxWi8ttnU",
+      "queuedAt": 1797274048
     },
     {
       "id": "5XqbsI9rQ9s",
@@ -1490,9 +1496,9 @@
     },
     {
       "id": "7KHTVsayuKc",
-      "status": "new",
+      "status": "listened",
       "position": 0,
-      "listenedAt": null,
+      "listenedAt": "2026-12-06",
       "addedAt": "2026-09-06",
       "note": null,
       "title": "Легко ли быть красивой в Средние века. Теория и практика средневековой \"бьюти индустрии\".",
@@ -1506,13 +1512,14 @@
         "custom:на-телефон-средневековая-косметика"
       ],
       "source": "youtube",
-      "url": "https://www.youtube.com/watch?v=7KHTVsayuKc"
+      "url": "https://www.youtube.com/watch?v=7KHTVsayuKc",
+      "touchedAt": 1796535909
     },
     {
       "id": "ip-rUPf6Mas",
-      "status": "queued",
+      "status": "listened",
       "position": 0,
-      "listenedAt": null,
+      "listenedAt": "2026-11-22",
       "addedAt": "2026-09-06",
       "note": null,
       "title": "Повседневная жизнь людей в Средние века. Сон, гигиена, рождение детей, распорядок дня.",
@@ -1527,7 +1534,8 @@
       ],
       "source": "youtube",
       "url": "https://www.youtube.com/watch?v=ip-rUPf6Mas",
-      "queuedAt": 1794763208
+      "queuedAt": 1794763208,
+      "touchedAt": 1795336738
     },
     {
       "id": "17ZXoUVEqLw",
@@ -2767,7 +2775,7 @@
     },
     {
       "id": "TIYkN660gPQ",
-      "status": "new",
+      "status": "queued",
       "position": 0,
       "listenedAt": null,
       "addedAt": "2026-09-06",
@@ -2780,10 +2788,12 @@
       "series": [
         "PL4LDgp2NYb8mo5AUEPfi5BwtgtuP4-pLd",
         "PL4LDgp2NYb8kMN4SYBgkNRRVhElmKkZJx",
-        "PL4LDgp2NYb8mTw-dXd7xSnp4D6H_s0Pje"
+        "PL4LDgp2NYb8mTw-dXd7xSnp4D6H_s0Pje",
+        "custom:на-телефон-средневековье"
       ],
       "source": "youtube",
-      "url": "https://www.youtube.com/watch?v=TIYkN660gPQ"
+      "url": "https://www.youtube.com/watch?v=TIYkN660gPQ",
+      "queuedAt": 1797274046
     },
     {
       "id": "v_0TgxNG4Rk",
@@ -3421,9 +3431,9 @@
     },
     {
       "id": "iAsmp5qAGQM",
-      "status": "queued",
-      "position": 8,
-      "listenedAt": null,
+      "status": "listened",
+      "position": 0,
+      "listenedAt": "2026-11-29",
       "addedAt": "2026-09-06",
       "note": null,
       "title": "What They Ate in France in the Middle Ages. Part 4. Cheeses, Fish, Fruits, Vegetables.",
@@ -3440,7 +3450,7 @@
       "source": "youtube",
       "url": "https://www.youtube.com/watch?v=iAsmp5qAGQM",
       "queuedAt": 1793858615,
-      "touchedAt": 1794286747
+      "touchedAt": 1795953808
     },
     {
       "id": "r_KcnE1Z7FQ",
@@ -3490,9 +3500,9 @@
     },
     {
       "id": "LjWW7x-r9-Q",
-      "status": "new",
+      "status": "listened",
       "position": 0,
-      "listenedAt": null,
+      "listenedAt": "2026-12-03",
       "addedAt": "2026-09-06",
       "note": null,
       "title": "Что ели во Франции в Средние века. Введение в средневековую диетологию.",
@@ -3506,7 +3516,8 @@
         "PL4LDgp2NYb8mTw-dXd7xSnp4D6H_s0Pje"
       ],
       "source": "youtube",
-      "url": "https://www.youtube.com/watch?v=LjWW7x-r9-Q"
+      "url": "https://www.youtube.com/watch?v=LjWW7x-r9-Q",
+      "touchedAt": 1796324636
     },
     {
       "id": "nJ9Q4HKIVuM",
@@ -3718,9 +3729,9 @@
     },
     {
       "id": "3hLVGWRt4MQ",
-      "status": "listening",
-      "position": 2610,
-      "listenedAt": null,
+      "status": "listened",
+      "position": 7338,
+      "listenedAt": "2026-11-24",
       "addedAt": "2026-09-06",
       "note": null,
       "title": "Древние кельты. Религия, законы, традиции.",
@@ -3735,13 +3746,13 @@
       ],
       "source": "youtube",
       "url": "https://www.youtube.com/watch?v=3hLVGWRt4MQ",
-      "touchedAt": 1794747299
+      "touchedAt": 1795499107
     },
     {
       "id": "ter8II0VhDQ",
-      "status": "new",
-      "position": 0,
-      "listenedAt": null,
+      "status": "listened",
+      "position": 6666,
+      "listenedAt": "2026-11-28",
       "addedAt": "2026-09-06",
       "note": null,
       "title": "Древние кельты. Структура общества, обычаи, экономика, военное дело.",
@@ -3755,7 +3766,8 @@
         "PL4LDgp2NYb8mTw-dXd7xSnp4D6H_s0Pje"
       ],
       "source": "youtube",
-      "url": "https://www.youtube.com/watch?v=ter8II0VhDQ"
+      "url": "https://www.youtube.com/watch?v=ter8II0VhDQ",
+      "touchedAt": 1795886000
     },
     {
       "id": "b1Tj_nsqD-I",
@@ -6971,7 +6983,7 @@
     {
       "id": "sc:963810943",
       "status": "queued",
-      "position": 1399,
+      "position": 3997,
       "listenedAt": null,
       "addedAt": "2026-09-06",
       "note": null,
@@ -6987,7 +6999,7 @@
       "artwork": "https://i1.sndcdn.com/artworks-zT7Hy7NcyXIu0hJ7-dmumHw-t500x500.jpg",
       "published": "2021-01-11",
       "queuedAt": 1788726834,
-      "touchedAt": 1793186787
+      "touchedAt": 1797273943
     },
     {
       "id": "sc:957177196",
