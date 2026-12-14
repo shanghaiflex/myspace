@@ -24,8 +24,9 @@ DOWNLOAD_ATTEMPTS = int(os.environ.get("AUDIO_ATTEMPTS", 8))
 # `claude` — принятые советы. У обоих type не youtube/soundcloud, поэтому sync их не трогает.
 LIKES_CHANNEL = {"id": "likes", "name": "Лайки на YouTube", "type": "manual", "label": "Лайки · YouTube"}
 RECS_CHANNEL = {"id": "claude", "name": "Советы Codex", "type": "manual", "label": "Совет Codex"}
+MAKAROV_CHANNEL = "UCFJjfwRP5CaKWxpbxjMzjsw"
 DEFAULT_CHANNELS = [
-    {"id": "UCFJjfwRP5CaKWxpbxjMzjsw", "name": "Семинары по истории Александра Макарова", "type": "youtube", "label": "Макаров · Средневековье"},
+    {"id": MAKAROV_CHANNEL, "name": "Семинары по истории Александра Макарова", "type": "youtube", "label": "Макаров · Средневековье"},
     {"id": "sc:589577313", "name": "Serj Bushwacker", "type": "soundcloud", "url": "https://soundcloud.com/serj-bushwacker", "label": "Bushwacker · Древний Египет"},
 ]
 
@@ -155,8 +156,8 @@ def channel_next(db, ls, channel, taken):
         return queued[0]
     if not any(l["status"] in ("listening", "listened") for l in ls if l.get("channel") == channel):
         return None
-    rec = [l for l in recommend(db, channel=channel, limit=5) if l["id"] not in taken]
-    return rec[0] if rec else None
+    return next((l for l in recommend(db, channel=channel, limit=len(taken) + 1)
+                 if l["id"] not in taken), None)
 
 
 def reserve_next(ls, sid, taken):
@@ -173,9 +174,8 @@ def preload(db, n=PRELOAD_COUNT):
     подряд из одного канала (просьба пользователя 18.09.2026). Каналы идут в порядке планов: где
     очередь поставлена раньше, тот и первый, каналы без планов — следом.
 
-    Сверх этих `n` — по одной лекции из каждой серии в `db["reserve"]` (23.09.2026): серия «под книгу»,
-    которую я сейчас читаю, всегда лежит на телефоне про запас и не вытесняет каналы. Дослушал —
-    приезжает следующая из той же серии, кончилась серия — слот просто пустеет."""
+    Сверх этих `n` — по одной лекции из каждой серии в `db["reserve"]` (23.09.2026).
+    Если вместе с сериями выбрано меньше двух лекций Макарова, дополняем запас из его канала."""
     ls = [l for l in db["lectures"] if not l.get("live")]
     listening = sorted((l for l in ls if l["status"] == "listening"),
                        key=lambda l: (-(l.get("touchedAt") or 0), -(l.get("position") or 0)))
@@ -205,7 +205,16 @@ def preload(db, n=PRELOAD_COUNT):
             break
         out.append(l)
         taken.add(l["id"])
-    return out[:n] + reserve
+    items = out[:n] + reserve
+    makarov_count = sum(l.get("channel") == MAKAROV_CHANNEL for l in items)
+    if n > 0 and MAKAROV_CHANNEL in rank:
+        for _ in range(2 - makarov_count):
+            l = channel_next(db, ls, MAKAROV_CHANNEL, taken)
+            if l is None:
+                break
+            items.append(l)
+            taken.add(l["id"])
+    return items
 
 
 def preload_item(db, l):

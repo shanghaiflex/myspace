@@ -206,8 +206,8 @@ def apply(b, args):
         b["rating"] = None if args.rating < 0 else args.rating
     if getattr(args, "comment", None) is not None:
         b["comment"] = args.comment or None
-    if getattr(args, "finished_at", None):
-        b["finishedAt"] = args.finished_at
+    if getattr(args, "finished_at", None) is not None:
+        b["finishedAt"] = args.finished_at or None
     if getattr(args, "title_alt", None) is not None:
         b["titleAlt"] = args.title_alt or None
 
@@ -318,7 +318,7 @@ def main():
 
     def common(sp):
         sp.add_argument("--status", choices=STATUSES); sp.add_argument("--rating", type=float)
-        sp.add_argument("--comment"); sp.add_argument("--finished-at", dest="finished_at")
+        sp.add_argument("--comment"); sp.add_argument("--finished-at", help="YYYY-MM-DD, or an empty string if the date is unknown")
         sp.add_argument("--title-alt", dest="title_alt", help="title in the other language (RU for a foreign book, original for a Russian one)")
     a = sub.add_parser("add"); a.add_argument("query"); a.add_argument("--author"); a.add_argument("--isbn")
     a.add_argument("--manual", action="store_true", help="don't look up, use the given fields"); a.add_argument("--year", type=int); a.add_argument("--cover", help="cover image URL")

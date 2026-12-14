@@ -240,7 +240,7 @@
     "description": null,
     "coverUrl": "https://s1.livelib.ru/boocover/1010906264/200x305/5a2a/boocover.jpg",
     "cover": "covers/анна-каренина-лев-толстой.jpg",
-    "status": "reading",
+    "status": "read",
     "rating": null,
     "comment": null,
     "addedAt": "2026-09-13",
@@ -2014,6 +2014,24 @@
     "titleAlt": "The Birth of the Clinic"
   },
   {
+    "id": "9785444830888",
+    "title": "Сага о французских интеллектуалах. Том 1. Испытание историей (1944–1968)",
+    "titleAlt": "La saga des intellectuels français. Tome 1. À l’épreuve de l’histoire (1944–1968)",
+    "author": "Франсуа Досс",
+    "year": 2026,
+    "pages": null,
+    "isbn": "9785444830888",
+    "description": null,
+    "coverUrl": "https://nlobooks.ru/upload/resize_cache/iblock/7e4/360_573_1/sn9u2u9gvm3oejrbyh85l1blwn5clcgk.jpg",
+    "cover": "covers/9785444830888.jpg",
+    "status": "reading",
+    "rating": null,
+    "comment": null,
+    "addedAt": "2026-12-14",
+    "finishedAt": null,
+    "tags": []
+  },
+  {
     "id": "light-in-august-william-faulkner",
     "title": "Свет в августе",
     "author": "William Faulkner",
@@ -2440,6 +2458,24 @@
       "🟥"
     ],
     "titleAlt": "Existentialism is a Humanism"
+  },
+  {
+    "id": "9785389257153",
+    "title": "Юстиниан. Византийский император, римский полководец, святой",
+    "titleAlt": "Justinian: Emperor, Soldier, Saint",
+    "author": "Питер Саррис",
+    "year": 2025,
+    "pages": null,
+    "isbn": "9785389257153",
+    "description": null,
+    "coverUrl": "https://cdn.azbooka.ru/cv/w1100/d731f11b-2c95-4e6e-a169-3731e7652f36.jpg",
+    "cover": "covers/9785389257153.jpg",
+    "status": "read",
+    "rating": null,
+    "comment": null,
+    "addedAt": "2026-12-14",
+    "finishedAt": null,
+    "tags": []
   },
   {
     "id": "the-ego-in-freud-s-theory-and-in-the-technique-of-psychoanal",
