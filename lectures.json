@@ -71,7 +71,10 @@
     "custom:под-книгу-ближний-восток-и-эгейя-1800-1380-до-н-э": "Под книгу: Ближний Восток и Эгейя, 1800–1380 до н. э.",
     "custom:на-телефон-средневековье": "На телефон: Средневековье",
     "custom:на-телефон-демография-средневековья": "На телефон: демография Средневековья",
-    "custom:на-телефон-средневековая-косметика": "На телефон: средневековая косметика"
+    "custom:на-телефон-средневековая-косметика": "На телефон: средневековая косметика",
+    "custom:под-досса-суэцкий-кризис": "Под Досса: Суэцкий кризис",
+    "custom:под-досса-послевоенная-германия": "Под Досса: послевоенная Германия",
+    "custom:под-досса-послевоенная-испания": "Под Досса: послевоенная Испания"
   },
   "lectures": [
     {
@@ -2755,7 +2758,7 @@
     },
     {
       "id": "J09le2c4iMc",
-      "status": "new",
+      "status": "queued",
       "position": 0,
       "listenedAt": null,
       "addedAt": "2026-09-06",
@@ -2768,10 +2771,12 @@
       "series": [
         "PL4LDgp2NYb8mtaSsd9-EUOCXDGDfsgfUy",
         "PL4LDgp2NYb8mdkNAS81GVP2Pik3DHDZiZ",
-        "PL4LDgp2NYb8lIRgqxoSgqUEGuqkQK9y8V"
+        "PL4LDgp2NYb8lIRgqxoSgqUEGuqkQK9y8V",
+        "custom:под-досса-суэцкий-кризис"
       ],
       "source": "youtube",
-      "url": "https://www.youtube.com/watch?v=J09le2c4iMc"
+      "url": "https://www.youtube.com/watch?v=J09le2c4iMc",
+      "queuedAt": 1797277316
     },
     {
       "id": "TIYkN660gPQ",
@@ -2855,7 +2860,7 @@
     },
     {
       "id": "NldVlMnSi4o",
-      "status": "new",
+      "status": "queued",
       "position": 0,
       "listenedAt": null,
       "addedAt": "2026-09-06",
@@ -2867,10 +2872,12 @@
       "live": false,
       "series": [
         "PL4LDgp2NYb8l13XX5faHbsKaLFr3sV7XT",
-        "PL4LDgp2NYb8lIRgqxoSgqUEGuqkQK9y8V"
+        "PL4LDgp2NYb8lIRgqxoSgqUEGuqkQK9y8V",
+        "custom:под-досса-послевоенная-германия"
       ],
       "source": "youtube",
-      "url": "https://www.youtube.com/watch?v=NldVlMnSi4o"
+      "url": "https://www.youtube.com/watch?v=NldVlMnSi4o",
+      "queuedAt": 1797277316
     },
     {
       "id": "dTAJ2kbnaXE",
@@ -5907,6 +5914,27 @@
       "touchedAt": 1791619184
     },
     {
+      "id": "iaK6dS80umw",
+      "status": "queued",
+      "position": 0,
+      "listenedAt": null,
+      "addedAt": "2026-12-14",
+      "note": null,
+      "series": [
+        "custom:под-досса-послевоенная-испания"
+      ],
+      "title": "Испания в послевоенные годы. Строительство \"Тоталитарной идиллии\" в отдельной стране.",
+      "duration": 13226,
+      "channel": "UCFJjfwRP5CaKWxpbxjMzjsw",
+      "author": null,
+      "order": 303,
+      "live": false,
+      "source": "youtube",
+      "url": "https://www.youtube.com/watch?v=iaK6dS80umw",
+      "artwork": null,
+      "queuedAt": 1797277316
+    },
+    {
       "id": "7HRnj_ILa-Y",
       "status": "listened",
       "position": 0,
@@ -6999,7 +7027,7 @@
       "artwork": "https://i1.sndcdn.com/artworks-zT7Hy7NcyXIu0hJ7-dmumHw-t500x500.jpg",
       "published": "2021-01-11",
       "queuedAt": 1788726834,
-      "touchedAt": 1797273943
+      "touchedAt": 1797277285
     },
     {
       "id": "sc:957177196",
@@ -8574,6 +8602,9 @@
   "reserve": [
     "custom:на-телефон-демография-средневековья",
     "custom:на-телефон-средневековье",
-    "custom:на-телефон-средневековая-косметика"
+    "custom:на-телефон-средневековая-косметика",
+    "custom:под-досса-суэцкий-кризис",
+    "custom:под-досса-послевоенная-германия",
+    "custom:под-досса-послевоенная-испания"
   ]
 }
