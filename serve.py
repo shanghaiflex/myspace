@@ -41,6 +41,7 @@
   POST   /api/french/level        body: {level: A1..C1}
   POST   /api/french/refresh      найти новые материалы и собрать разборы (scripts/french.sh)
   GET    /api/health              latest Claude note + daily table (scripts/health.py summary)
+  GET    /api/year/2026           private year-in-review snapshot, outside the document root
   GET    /api/updates             что показать уведомлением на телефоне и часах (scripts/notify.py)
   GET    /api/selfcheck           что сломалось по самопроверке (scripts/selfcheck.py); пусто, когда всё хорошо
   PATCH  /api/health/review/<id>  body: {verdict: good|bad|null}  отклик на заметку, уходит в следующий промпт
@@ -348,6 +349,15 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(200, {"ok": True})
         if not self.require_login():
             return
+        if route == "/api/year/2026":
+            try:
+                with open(os.path.expanduser("~/.bow/year-2026.json"), encoding="utf-8") as f:
+                    story = json.load(f)
+            except FileNotFoundError:
+                return self.send_json(404, {"error": "year unavailable"})
+            except (OSError, ValueError):
+                return self.send_json(503, {"error": "cannot read year"})
+            return self.send_json(200, story)
         if route == "/api/health":
             try:
                 out = H.summary()

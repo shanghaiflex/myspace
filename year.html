@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Твой 2026 · Body Without Organs</title>
+<style>
+* { box-sizing:border-box }
+html, body { margin:0 }
+body {
+  --field:var(--bg); --fg:var(--text); --spot:var(--accent);
+  --faint:color-mix(in srgb,currentColor 26%,transparent);
+  color:var(--fg); background:var(--field); transition:background-color .38s,color .38s;
+  height:100vh; height:100dvh; display:flex; flex-direction:column;
+  padding:max(8px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));
+  -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%;
+}
+.red { --field:var(--accent); --fg:var(--accent-text); --spot:var(--text) }
+.ink { --field:var(--text); --fg:var(--bg); --spot:color-mix(in srgb,var(--accent) 64%,var(--bg)) }
+.blue { --field:color-mix(in srgb,var(--c2) 12%,var(--bg)); --spot:color-mix(in srgb,var(--c2) 80%,var(--text)) }
+header,footer,article { width:100%; max-width:540px; margin:auto }
+header,footer { flex:none }
+nav,footer,.row,.topline { display:flex; align-items:center; justify-content:space-between; gap:10px }
+header,footer,.tag,figcaption,.row,#method,.label,dialog button {
+  font:500 13px/1.3 var(--sans); letter-spacing:.045em;
+}
+a,button { -webkit-tap-highlight-color:transparent; color:inherit; touch-action:manipulation }
+button { font:inherit; letter-spacing:inherit; border:0; background:none; cursor:pointer; padding:0; min-height:44px }
+button:active { opacity:.65 }
+button:focus-visible,a:focus-visible { outline:2px solid currentColor; outline-offset:2px }
+nav a { text-decoration:none; font:500 18px var(--display); letter-spacing:-.03em; padding-block:10px }
+nav button { width:44px; margin-right:-9px; display:grid; place-items:center }
+nav span { margin-left:auto; font-variant-numeric:tabular-nums }
+#progress { display:flex; gap:4px; padding-top:5px }
+#progress i { background:currentColor; height:3px; flex:1; opacity:.24 }
+#progress .done { opacity:1 }
+main { flex:1; display:flex; min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:none }
+article { padding-block:clamp(14px,3.3vh,44px); text-align:center; animation:appear .38s ease-out both }
+.tag { text-transform:uppercase; font-size:12px; letter-spacing:.16em; margin-bottom:12px }
+h1,h2,p,figure { margin:0 }
+h1,h2 { font:500 clamp(35px,min(10.5vw,5.8vh),59px)/1.07 var(--display); letter-spacing:-.038em; text-wrap:balance }
+#cover { font-size:clamp(57px,min(16vw,9vh),88px); letter-spacing:-.06em }
+figure { margin:clamp(16px,3.5vh,38px) auto; max-width:430px; font-variant-numeric:tabular-nums }
+figure>svg { display:block; width:100%; max-height:26vh; overflow:visible; margin:auto }
+figure.sun>svg { max-height:35vh }
+figure.day>svg,figure.wheels>svg,figure.moon>svg,figure.receipt>svg,figure.pyramid>svg,figure.bars>svg,figure.court>svg { max-height:15vh }
+figure.waves>svg,figure.vinyl>svg { max-height:21vh }
+figcaption { margin-top:10px; font-size:14px; letter-spacing:.025em; text-wrap:balance }
+.big { font:500 clamp(43px,min(15vw,8vh),78px)/1.08 var(--display); letter-spacing:-.045em; margin:4px 0 }
+p { font:400 clamp(18px,min(5vw,2.52vh),23px)/1.33 var(--serif); text-wrap:pretty; margin-inline:auto; max-width:40ch }
+#method { text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--faint); margin-top:4px; letter-spacing:.02em }
+footer { border-top:1px solid var(--faint); padding-top:8px; font-size:16px }
+footer button { display:flex; gap:12px; align-items:center; padding:0 6px }
+#forward { background:var(--fg); color:var(--field); padding:0 20px; min-height:48px }
+#back { padding-right:20px }
+#back:disabled { visibility:hidden }
+footer .hint { margin-right:auto; font-size:13px }
+footer .hint:not([hidden]) + button { margin-left:auto }
+.row { border-top:1px solid var(--faint); padding:8px 0; font-size:16px; letter-spacing:0 }
+.row strong { font-weight:500; margin-left:auto }
+.row time { font-variant-numeric:tabular-nums; min-width:52px; text-align:left }
+.row b { font:500 20px/1 var(--display) }
+.track { height:12px; background:var(--faint); margin-bottom:12px }
+.track i { display:block; height:100%; background:currentColor; transform-origin:left; animation:grow .85s both }
+.track:last-of-type { margin-bottom:0 }
+.compare .row { font-size:18px; border:0 }
+.compare b { font-size:clamp(38px,12vw,56px); letter-spacing:-.03em }
+.compare .track { height:22px; margin-bottom:18px }
+.compare .track:nth-child(2) i { background:var(--spot) }
+.columns { display:grid; grid-template-columns:1fr 1fr; margin-top:12px }
+.columns div + div { border-left:1px solid var(--faint) }
+.columns b { font:500 clamp(25px,7vw,34px) var(--display); letter-spacing:-.04em }
+.columns span { display:block; font:500 15px var(--sans) }
+.columns span:first-child { margin-bottom:5px }
+.moon .row { display:grid; grid-template-columns:1fr auto auto; text-align:left; font-size:14px }
+.moon .row b { min-width:46px; text-align:right; font:500 19px var(--sans); font-variant-numeric:tabular-nums }
+.moon .row b:first-of-type { color:var(--spot) }
+.moon figcaption { margin:8px 0; text-align:right; font-size:13px }
+dialog { background:var(--bg); color:var(--text); width:min(92vw,480px); max-height:86dvh; padding:14px 22px 24px; border:0 }
+dialog::backdrop { background:color-mix(in srgb,var(--text) 45%,transparent); backdrop-filter:blur(6px) }
+dialog h2 { font-size:30px }
+dialog p { font-size:18px; margin-top:16px }
+.topline { margin-bottom:9px }
+#close { width:44px; font-size:26px }
+#pages button { border-top:1px solid var(--line); display:flex; align-items:center; gap:14px; width:100%; text-align:left; font:500 17px var(--serif); letter-spacing:0 }
+#pages button[aria-current] { color:var(--accent) }
+#pages span { font:500 13px var(--sans) }
+#status { margin:auto; text-align:center }
+[hidden] { display:none!important }
+@keyframes appear { from { opacity:0; transform:translateY(12px) } }
+@keyframes grow { from { transform:scaleX(0) } }
+@keyframes rise { from { transform:scaleY(0) } }
+@keyframes spin { to { transform:rotate(360deg) } }
+@keyframes sweep { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
+@keyframes bounce { 50% { transform:translateY(-56px) } }
+@keyframes swell { to { transform:translateX(-40px) } }
+.draw { stroke-dasharray:1; animation:sweep 1.15s ease-out both }
+.spin { transform-box:fill-box; transform-origin:center; animation:spin 24s linear infinite }
+.bounce { animation:bounce 1.7s ease-in-out infinite }
+.swell { animation:swell 3s ease-in-out infinite alternate }
+.rise { transform-box:fill-box; transform-origin:bottom; animation:rise .65s cubic-bezier(.16,.68,.26,1) both }
+@media(max-height:750px) {
+  article { padding-block:12px }
+  figure { margin-block:14px }
+  article figure>svg { max-height:14vh }
+  article figure.sun>svg { max-height:29vh }
+  .row { padding:5px 0 }
+  .tag { margin-bottom:7px }
+  p { font-size:17px }
+  h1 { font-size:33px }
+  #method { margin-top:0 }
+}
+@media(max-height:610px) {
+  article { padding-block:8px }
+  article figure>svg { max-height:11vh }
+  figure { margin-block:7px }
+  figcaption { margin-top:5px }
+  h1 { font-size:29px }
+  .big { font-size:36px }
+  .columns b { font-size:22px }
+  .compare b { font-size:32px }
+  .compare .track { height:13px; margin-bottom:8px }
+  .moon .row { font-size:12px; gap:4px }
+  .moon .row b { font-size:16px }
+  p { font-size:16px; line-height:1.26 }
+  .hint { display:none }
+}
+@media(min-width:950px) and (min-height:600px) {
+  article { max-width:1060px; display:grid; grid-template-columns:1fr 1fr; gap:0 7%; text-align:left; align-items:center }
+  figure { grid-column:2; grid-row:1/5; width:100%; text-align:center }
+  p { margin:24px 0 0 }
+  #method { justify-self:start }
+  header,footer { max-width:1060px }
+  figure.sun>svg { max-height:50vh }
+  h1 { font-size:clamp(50px,5.2vw,72px) }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation:none!important; transition:none!important }
+}
+</style>
+<link rel="stylesheet" href="theme.css?v=91d6e29a">
+<script src="app.js"></script>
+</head>
+<body class="red">
+<header>
+  <nav><a href="/">Body Without Organs</a><span id="count"></span>
+    <button id="contents" aria-label="Содержание" disabled><svg width="24" height="22" aria-hidden="true"><path d="M1 4h22M1 11h22M1 18h22" stroke="currentColor" stroke-width="2"/></svg></button>
+  </nav>
+  <div id="progress" aria-hidden="true"></div>
+</header>
+<main aria-live="polite" aria-atomic="true"><div id="status">Открываем 2026…</div></main>
+<footer hidden>
+  <button id="back" aria-label="Назад"><svg width="32" height="24" aria-hidden="true"><path d="M31 12H2l10-10M2 12l10 10" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
+  <span class="hint">Листай влево</span>
+  <button id="forward"><span></span><svg width="32" height="24" aria-hidden="true"><path d="M1 12h29L20 2M30 12L20 22" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
+</footer>
+<dialog aria-labelledby="modalTitle">
+  <div class="topline"><h2 id="modalTitle"></h2><button id="close" aria-label="Закрыть">×</button></div>
+  <div id="pages"></div>
+</dialog>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const escapeText = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const repeat = (n, fn) => Array.from({length:n}, (_,i) => fn(i)).join('');
+const svg = (h, content) => `<svg aria-hidden="true" viewBox="0 0 360 ${h}" fill="none" stroke="currentColor">${content}</svg>`;
+const line = (d, w=1, cls='') => `<path pathLength="1" class="${cls}" d="${d}" stroke-width="${w}"/>`;
+const disk = (x,y,r,fill='currentColor') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="none"/>`;
+const caption = s => `<figcaption>${escapeText(s)}</figcaption>`;
+const stat = s => `<div class="big">${escapeText(s.value)}</div>` + caption(s.unit);
+const row = cells => `<div class="row">${cells}</div>`;
+const spot = 'var(--spot)', field = 'var(--field)';
+
+// Engraved tracks, waves and record grooves share the issue's two inks.
+function sun() {
+  const orbit = repeat(17,i => `<ellipse pathLength="1" class="draw" style="animation-delay:${i*24}ms" cx="180" cy="145" rx="${172-i*5.2}" ry="${104-i*5.2}" stroke-width="2"/>`);
+  return svg(290, `<g transform="rotate(-29 180 145)">${orbit}
+    <g transform="translate(39 86)">${disk(0,0,27,spot)}
+    ${line('M-25 -8Q0 14 25 -8M-18 20Q0 3 18 20',2)}</g></g>
+    <g transform="translate(261 98)">${disk(0,0,75,field)}${disk(0,0,70)}
+    <g class="spin" stroke="${field}" stroke-width="2">${repeat(26,i=>`<path d="M-65 0H65" transform="rotate(${i*180/26})"/>`)}${disk(0,0,31,field)}${disk(0,0,7,spot)}</g></g>
+    <g stroke="${spot}">${repeat(8,i=>line(`M24 ${215+i*7}q18 -13 36 0t36 0t36 0t36 0t36 0t36 0`,3,'draw'))}</g>`);
+}
+function wheel(x,y,r) {
+  return `<g transform="translate(${x} ${y})"><g class="spin">
+    <circle r="${r}" stroke-width="4"/><circle r="${r-6}"/>
+    ${repeat(24,i=>`<path d="M-6 0 L${r-6} 0" transform="rotate(${i*15})"/>`)}
+    ${disk(0,0,9,spot)}${disk(0,0,3,field)}${disk(r-3,0,5,spot)}</g></g>`;
+}
+const art = {
+  sun,
+  bars(s) {
+    const scale=125/Math.max(...s.values);
+    return stat(s)+svg(146, s.values.map((n,i)=>`<rect class="rise" style="animation-delay:${i*14}ms" x="${i*7.2+1}" y="${142-n*scale}" width="5.2" height="${n*scale}" fill="${n>=10000?spot:'currentColor'}" stroke="none"/>`).join('')+
+      line(`M0 ${142-10000*scale}h360`,1.25,'draw'));
+  },
+  compare(s) {
+    const max = Math.max(...s.rows.map(r=>r[2]));
+    return s.rows.map(([label,value,n]) => row(`${escapeText(label)}<b>${escapeText(value)}</b>`)+
+      `<div class="track"><i style="width:${100*n/max}%"></i></div>`).join('') + caption(s.unit);
+  },
+  day(s) {
+    return svg(118, `<g stroke="${spot}">${repeat(8,i=>line(`M1 ${33+8*i}q12 -10 24 0t24 0t24 0t24 0`,3,'draw'))}</g>
+      ${wheel(180,59,48)}<g transform="translate(311 59) rotate(34)">
+      ${disk(0,0,46,spot)}${line('M-27 -37 Q8 0 -27 37 M27 -37 Q-8 0 27 37',3,'draw')}</g>`)
+      +s.rows.map(([time,name,value])=>row(`<time>${escapeText(time)}</time>${escapeText(name)}<strong>${escapeText(value)}</strong>`)).join('');
+  },
+  court(s) {
+    return svg(126,`<g transform="translate(0 3)">
+      ${line('M16 112L76 9H284L344 112ZM53 112L99 9M307 112L261 9M67 81H293M92 26H268M180 26V81',1.8,'draw')}
+      <g stroke="${spot}">${repeat(6,i=>line(`M30 ${46+3*i}h300`))}${line('M30 43v22M330 43v22',4)}</g>
+      <g class="bounce">${disk(243,79,20,spot)}${line('M228 66q17 13 0 26M258 66q-17 13 0 26',1.5)}</g></g>`)
+      +s.rows.map(([name,value,n])=>row(`${escapeText(name)}<b>${escapeText(value)}</b>`)+
+        `<div class="track"><i style="width:${Number(n)}%"></i></div>`).join('')+caption(s.unit);
+  },
+  wheels(s) {
+    return svg(120,wheel(90,60,55)+wheel(270,60,55))+
+      '<div class="columns">'+s.rows.map(([date,km,speed,rate])=>`<div><span>${escapeText(date)}</span><b>${escapeText(km)}</b><span>${escapeText(speed)}</span><span>${escapeText(rate)}</span></div>`).join('')+'</div>';
+  },
+  receipt(s) {
+    return stat(s)+svg(132,s.values.map((n,i)=>`<g transform="translate(${i*30+15} 0)">
+      ${repeat(n,j=>`<g class="rise" style="animation-delay:${(i+j)*50}ms">${disk(0,99-j*19,7.5,spot)}</g>`)}
+      <text y="129" text-anchor="middle" stroke="none" fill="currentColor" style="font:14px var(--sans)">${'ЯФМАМИИАСОНД'[i]}</text></g>`).join('')+line('M0 111H360'));
+  },
+  vinyl(s) {
+    const record = (x,y,n) => `<g transform="translate(${x} ${y})">
+      ${disk(0,0,101,field)}${disk(0,0,98,spot)}<g class="spin">
+      ${repeat(n,i=>`<circle r="${94-55*i/n}" stroke-width="1.25"/>`)}
+      ${disk(0,0,33)}${disk(0,0,6,spot)}${disk(0,-23,3,spot)}
+      <path d="M-7 0L45 -85L78 -56Z" fill="currentColor" stroke="none" opacity=".22"/></g></g>`;
+    return svg(224,record(102,105,15)+record(258,119,8)) + s.rows.map(([name,value])=>row(`${escapeText(name)}<b>${escapeText(value)}</b>`)).join('');
+  },
+  pyramid(s) {
+    return svg(148,disk(246,57,51,spot)+`<g fill="${field}">
+      ${line('M4 140L124 10L273 140ZM183 140L265 60L356 140Z',2)}
+      ${repeat(16,i=>line(`M${124-i*7.4} ${10+i*8}H${124+i*3}L${124+i*9.15} ${10+i*8}`,1.3,'draw'))}
+      ${repeat(14,i=>line(`M265 60L${265+i*6.4} 140`,1.3,'draw'))}</g>`)+stat(s);
+  },
+  moon(s) {
+    return svg(107,`<mask id="lunar"><circle cx="180" cy="52" r="50" fill="white" stroke="none"/><circle cx="204" cy="40" r="43" fill="black" stroke="none"/></mask>
+      <g mask="url(#lunar)">${disk(180,52,54,spot)}</g>
+      ${repeat(12,i=>line(`M${12+29*i} ${14+((i*37)%77)}h10m-5 -5v10`,1.6,'draw'))}`)
+      +caption(s.unit)+s.rows.map(([name,a,b])=>row(`${escapeText(name)}<b>${escapeText(a)}</b><b>${escapeText(b)}</b>`)).join('');
+  },
+  waves(s) {
+    return svg(160,`<clipPath id="pool"><rect y="0" width="360" height="160"/></clipPath>
+      <g clip-path="url(#pool)" stroke="${spot}"><g class="swell">
+      ${repeat(10,i=>line(`M0 ${55+i*10}q10 -10 20 0`+'t20 0'.repeat(20),2.6,'draw'))}</g></g>
+      ${s.values.map((n,i)=>repeat(n,j=>disk(i*60+30,33-21*j,8))).join('')}`)
+      +stat(s);
+  }
+};
+
+let slides=[], index=0, touch=null;
+const main=$('main'), dialog=$('dialog');
+function go(n) {
+  if (!slides[n]) return;
+  index=n;
+  const s=slides[n], first=n===0, last=n===slides.length-1;
+  document.body.className=s.skin;
+  $('#count').textContent=String(n+1).padStart(2,'0')+' / '+slides.length;
+  $('#progress').innerHTML=repeat(slides.length,i=>i<=n?'<i class="done"></i>':'<i></i>');
+  main.innerHTML=`<article>
+    <div class="tag">${escapeText(s.tag)}</div>
+    <h1 ${first?'id="cover"':''}>${escapeText(s.title)}</h1>
+    <figure class="${s.art}">${art[s.art](s)}</figure>
+    <p>${escapeText(s.copy)}</p>
+    <button id="method">${first?'Об этом выпуске':'Как считали'}</button>
+  </article>`;
+  main.scrollTop=0;
+  $('#method').onclick=()=>openDialog(false);
+  $('#back').disabled=!n;
+  $('#forward span').textContent=last?'Сначала':first?'Начать':'Дальше';
+  $('.hint').hidden=!first || !matchMedia('(pointer:coarse)').matches;
+}
+function openDialog(menu) {
+  $('#modalTitle').textContent=menu?'Содержание':$('#method').textContent;
+  const pages=$('#pages');
+  pages.replaceChildren();
+  if (menu) {
+    slides.forEach((s,i)=>{
+      const b=document.createElement('button');
+      b.innerHTML=`<span>${String(i+1).padStart(2,'0')}</span>${escapeText(s.title)}`;
+      if (i===index) b.setAttribute('aria-current','page');
+      b.onclick=()=>{dialog.close(); go(i)};
+      pages.append(b);
+    });
+  } else {
+    const p=document.createElement('p');
+    p.textContent=slides[index].note;
+    pages.append(p);
+  }
+  dialog.showModal();
+  dialog.scrollTop=0;
+}
+$('#close').onclick=()=>dialog.close();
+$('#contents').onclick=()=>openDialog(true);
+$('#forward').onclick=()=>go((index+1)%slides.length);
+$('#back').onclick=()=>go(index-1);
+document.addEventListener('keydown',e=>{
+  if (dialog.open || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key==='ArrowRight') go(index+1);
+  if (e.key==='ArrowLeft') go(index-1);
+});
+main.addEventListener('touchstart',e=>{
+  touch=e.touches.length===1 ? e.touches[0] : null;
+},{passive:true});
+main.addEventListener('touchcancel',()=>{touch=null});
+main.addEventListener('touchend',e=>{
+  if (!touch || e.touches.length || dialog.open) return;
+  const dx=e.changedTouches[0].clientX-touch.clientX, dy=e.changedTouches[0].clientY-touch.clientY;
+  touch=null;
+  if (Math.abs(dx)>45 && Math.abs(dx)>1.5*Math.abs(dy)) go(index+(dx<0?1:-1));
+},{passive:true});
+async function start() {
+  const res=await fetch('/api/year/2026',{cache:'no-store'});
+  if (res.status===401) {
+    location.replace('/login?next=/year.html');
+    return;
+  }
+  if (!res.ok) throw Error(res.status);
+  slides=await res.json();
+  if (!Array.isArray(slides) || !slides.length || !slides.every(s=>Object.hasOwn(art,s.art))) throw Error('Invalid issue');
+  go(0);
+  $('#contents').disabled=false;
+  $('footer').hidden=false;
+}
+start().catch(()=>{
+  main.innerHTML='<div id="status">Не удалось открыть выпуск.<br><a href="year.html">Попробовать ещё раз</a></div>';
+});
+</script>
+</body>
+</html>

@@ -52,6 +52,9 @@
   .greet { margin-bottom: 26px; }
   .greet p { margin: 8px 0 0; font-size: 17px; }
   .greet .sys { font-size: 14px; line-height: 1.45; color: var(--accent); }
+  .annual:not([hidden]) { display: inline-flex; align-items: center; gap: 10px; min-height: 44px;
+    color: var(--accent); font: 500 13px var(--sans); letter-spacing: .1em; text-transform: uppercase; }
+  .annual:hover { text-decoration: underline; }
 
   /* Главная делится надвое по смыслу, а не по весу (18.09.2026): слева день — дела, погода,
      самочувствие, чем занять свободное окно; справа полка — что послушать и почитать. На
@@ -227,7 +230,9 @@
 </div></header>
 
 <main class="wrap">
-  <div class="greet"><h1 id="greet">Доброе утро</h1><p id="date"></p><p class="sys" id="sys" hidden></p></div>
+  <div class="greet"><h1 id="greet">Доброе утро</h1><p id="date"></p><p class="sys" id="sys" hidden></p>
+    <a class="annual" href="year.html" hidden>Твой 2026 <span aria-hidden="true">⟶</span></a>
+  </div>
   <div class="page">
     <div class="cards" id="cards"></div>
     <aside class="shelf" id="shelf"></aside>
@@ -238,6 +243,9 @@
 <script>
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const { fmtDur } = Lect;
+if (new Date() < new Date('2027-02-01T00:00:00+03:00')) {
+  document.querySelector('.annual').hidden = false;
+}
 const h = new Date().getHours();
 document.getElementById('greet').textContent = h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
 document.getElementById('date').textContent = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
