@@ -216,8 +216,7 @@ body::after { right: 0; bottom: 4vh; background-image: var(--right); background-
 .greet .annual:hover { text-decoration: underline; }
 .greet .annual:hover span { transform: translateX(4px); }
 .greet .sys { grid-column: 1/-1; overflow-wrap: anywhere; }
-.mitosis { aspect-ratio: 3.6; background: url(assets/mitosis.webp) 50% 50% / 140% auto no-repeat;
-  mix-blend-mode: var(--blend); filter: brightness(.77) contrast(2) var(--sketch); }
+.mitosis { aspect-ratio: 3.6; background: url(assets/mitosis.svg) center / contain no-repeat; }
 .page { grid-template-columns: minmax(0, 1fr) minmax(306px,34%); gap: 7%; }
 .cards { grid-template-columns: minmax(0,1fr); align-content: start; }
 .cards .card.c12 { grid-column: 1/-1; border-color: var(--line); padding-block: 32px 38px; gap: 18px; }
@@ -284,8 +283,8 @@ body::after { right: 0; bottom: 4vh; background-image: var(--right); background-
   .greet #date { font-size: 15px; letter-spacing: 0; margin-bottom: 9px; }
   .greet h1 { font-size: clamp(27px,8.3vw,51px); }
   .greet .annual:not([hidden]) { margin-top: 2px; }
-  .greet .mitosis { aspect-ratio: 1.04; max-width: 144px; width: 100%; justify-self: end;
-    background-size: 535% auto; background-position: 83.3% 50%; }
+  .greet .mitosis { aspect-ratio: .8; max-width: 112px; width: 78%; justify-self: center;
+    background-size: auto 100%; background-position: right center; }
   .day-head, .shelf .shelf-head { font-size: 26px; padding-bottom: 0; }
   .cards .card.c12 { padding-block: 24px 28px; gap: 15px; }
   .card.hl .note, [data-page=health] .card .note { font-size: 18px; }

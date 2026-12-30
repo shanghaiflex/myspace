@@ -30,14 +30,14 @@ class LoginThemeTest(unittest.TestCase):
 
     def test_only_login_assets_public(self):
         for method in ("GET", "HEAD"):
-            for path in ("/theme.css?v=1", "/assets/mitosis.webp", "/assets/cell.svg",
+            for path in ("/theme.css?v=1", "/assets/mitosis.svg", "/assets/cell.svg",
                          "/assets/tissue.svg", "/assets/optics.svg",
                          "/assets/manrope-latin.woff2", "/assets/manrope-cyrillic.woff2"):
                 with self.subTest(method=method, path=path):
                     status, _, body = self.request(method, path)
                     self.assertEqual(status, 200)
                     self.assertEqual(bool(body), method == "GET")
-            for path in ("/", "/films.html", "/movies.json", "/assets/", "/assets/figures.webp",
+            for path in ("/", "/films.html", "/movies.json", "/assets/", "/assets/mitosis.webp", "/assets/figures.webp",
                          "/assets/source-serif-4.woff2", "/app.js"):
                 with self.subTest(method=method, path=path):
                     status, headers, _ = self.request(method, path)
