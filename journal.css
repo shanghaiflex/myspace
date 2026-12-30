@@ -28,6 +28,16 @@
 .journal label { display: inline-block; }
 .journal select { text-overflow: ellipsis; }
 .journal#reading { padding-bottom: 15px; }
+.journal#guide { padding-block: 14px; scroll-margin-top: 85px; }
+.bow .journal#guide { scroll-margin-top: 10px; }
+.journal#guide .jrow:first-child { justify-content: space-between; }
+.journal#guide .jrow:first-child button { min-height: 36px; padding-block: 5px; }
+.journal#guide :is(p, details) { max-width: 62ch; }
+.journal#guide details { margin: 14px 0; }
+.journal#guide .muted + .jrow { margin-top: 12px; }
+.journal#guide summary { color: var(--accent); cursor: pointer; }
+.journal#guide .jrow a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; margin-left: 0; }
+.journal#guide .jrow button { white-space: normal; }
 .journal#training { padding-block: 16px; }
 .journal#training .jrow { gap: 7px; }
 @media (max-width: 620px) {

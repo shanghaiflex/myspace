@@ -171,6 +171,7 @@ def now():
     """Что сейчас в работе. Каталоги говорят «что было» и «что в планах», но не «чем я живу сейчас»: книга,
     под которую собрана серия лекций, важнее для совета, чем двадцатая строка списка прочитанного."""
     import movies as M, books as B, lectures as L, mixes as X
+    import reading as journal
     out = []
     books = B.load()
     owned = sorted((b for b in books if b.get("status") == "to-read" and "куплено" in (b.get("tags") or [])),
@@ -180,6 +181,7 @@ def now():
     reading = [b for b in books if b.get("status") == "reading"]
     if reading:
         out.append("Читаю: " + "; ".join(_book(b) for b in reading))
+    out.extend(journal.guide_focus())
     watching = [m for m in M.load() if m.get("status") == "watching"]
     if watching:
         out.append("Смотрю: " + "; ".join(f"{m['title']} ({m.get('year') or '?'})" for m in watching))

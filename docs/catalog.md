@@ -35,6 +35,9 @@ Rules of thumb:
 
 ## Books (`books.html`, `books.json`, `scripts/books.py`)
 
+Перед подборкой советов `journal.js` показывает доступный личный разбор книги. Закладка хранится
+вне каталога и синхронизируется с главной и `reads.html`. Подробнее в `docs/reads.md`.
+
 Imported once from the Obsidian vault (`Books/data/*.md`, Dataview `Key:: value` fields). Statuses
 `read | reading | to-read | abandoned` (Obsidian's NotFinished), covers in `covers/`. Rating/status/comment
 are edited in the site (PATCH `/api/book/<id>`). Adding: `python3 scripts/books.py add "Title" --author "A" [--status read --rating 8]`;

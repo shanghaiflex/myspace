@@ -1,4 +1,4 @@
-"""One text per week. Lessons and progress stay in the user's private directory."""
+"""Weekly texts and independent book guides. Content and bookmarks stay private."""
 from contextlib import closing
 import datetime as dt
 import json
@@ -30,12 +30,78 @@ def connect():
       status TEXT DEFAULT '', changed TEXT DEFAULT '');
     CREATE TABLE IF NOT EXISTS events (
       id TEXT, day TEXT, action TEXT, part TEXT, n INTEGER, PRIMARY KEY(id,day,action,part,n));
+    CREATE TABLE IF NOT EXISTS book_guides (
+      id TEXT PRIMARY KEY, content TEXT NOT NULL, pos INTEGER DEFAULT 0, paused INTEGER DEFAULT 0);
     """)
     return db
 
 
 def today():
     return dt.datetime.now(H.tz()).date()
+
+
+def install_guide(db, data):
+    """Local CLI only. Keep the bookmark when correcting a guide in place."""
+    def require_strings(obj, fields):
+        if not isinstance(obj, dict) or any(not isinstance(obj.get(k), str) or not obj[k].strip() for k in fields):
+            raise ValueError("Недостаточно данных для разбора")
+
+    require_strings(data, ("id", "title", "focus"))
+    steps = data.get("steps")
+    if not isinstance(steps, list) or not steps:
+        raise ValueError("Нужен хотя бы один фрагмент")
+    for step in steps:
+        require_strings(step, ("label", "time", "title", "where", "body", "ask", "hint"))
+        if "url" in step:
+            require_strings(step, ("url", "link"))
+            url = urlsplit(step["url"])
+            if url.scheme != "https" or not url.hostname:
+                raise ValueError("Нужна ссылка HTTPS")
+        if "fr" in step:
+            require_strings(step, ("fr", "ru"))
+        if "frAudio" in step:
+            require_strings(step, ("fr", "frAudio"))
+    with db:
+        db.execute("""INSERT INTO book_guides(id, content) VALUES (?, ?)
+            ON CONFLICT(id) DO UPDATE SET content=excluded.content, pos=min(pos, ?)""",
+                   (data["id"], json.dumps(data, ensure_ascii=False), len(steps) - 1))
+
+
+def guide(db):
+    row = db.execute("SELECT * FROM book_guides ORDER BY rowid DESC LIMIT 1").fetchone()
+    return dict(json.loads(row["content"]), pos=row["pos"], paused=bool(row["paused"])) if row else {}
+
+
+def update_guide(db, data):
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        current = guide(db)
+        if not current or data.get("id") != current["id"]:
+            raise ValueError("Разбор изменился")
+        if data.get("action") == "position":
+            n = data.get("n")
+            if type(n) is not int or not 0 <= n < len(current["steps"]):
+                raise ValueError("Нет такого фрагмента")
+            db.execute("UPDATE book_guides SET pos=? WHERE id=?", (n, current["id"]))
+        elif data.get("action") in ("pause", "resume"):
+            db.execute("UPDATE book_guides SET paused=? WHERE id=?", (data["action"] == "pause", current["id"]))
+        else:
+            raise ValueError("Неизвестное действие")
+        return guide(db)
+
+
+def guide_focus():
+    if not PATH.exists():
+        return []
+    try:
+        with closing(connect()) as db:
+            current = guide(db)
+    except (sqlite3.Error, OSError, ValueError):
+        return []
+    if not current or current["paused"]:
+        return []
+    question = current["steps"][current["pos"]]["ask"]
+    return [f"Предложен разбор (прочтение не подтверждено). {current['focus']} Вопрос у закладки — {question}"]
 
 
 def report(start, end):
@@ -209,6 +275,11 @@ def prepare():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] != ["prepare"]:
-        sys.exit("reading.py prepare")
-    prepare()
+    if sys.argv[1:] == ["prepare"]:
+        prepare()
+    elif sys.argv[1:] == ["guide"]:
+        with closing(connect()) as db:
+            install_guide(db, json.load(sys.stdin))
+            print("Текущий разбор —", guide(db)["title"])
+    else:
+        sys.exit("reading.py prepare | guide < file.json")

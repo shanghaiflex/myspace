@@ -112,6 +112,128 @@
   }
 
 
+  const canSpeak = window.speechSynthesis && window.SpeechSynthesisUtterance;
+  let playing;
+  function stopSpeech() {
+    if (!playing) return;
+    playing.el.textContent = playing.label;
+    playing = null;
+    speechSynthesis.cancel();
+  }
+  function speak(root, el, text, lang) {
+    const same = playing?.el === el;
+    stopSpeech();
+    if (same) return false;
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.lang = lang;
+    speech.rate = .88;
+    speech.onend = speech.onerror = event => {
+      if (playing?.speech !== speech) return;
+      el.textContent = playing.label;
+      playing = null;
+      if (event.type === 'error') warn(root, 'Озвучка недоступна на этом устройстве');
+    };
+    playing = {el, label: el.textContent, speech};
+    el.textContent = '■ Стоп';
+    speechSynthesis.speak(speech);
+    return true;
+  }
+  window.addEventListener('pagehide', stopSpeech);
+
+  async function guide(root) {
+    const route = 'reading/guide';
+    let data = await api(route), busy = false;
+    if (!data.id) return;
+    let open = location.hash === '#guide';
+    // BoW keeps a separate web view alive for each tab. Broadcast only a change signal.
+    const channel = window.BroadcastChannel && new BroadcastChannel('reading-guide');
+    async function refresh() {
+      const previous = data;
+      const latest = await api(route).catch(() => null);
+      if (!latest?.id || busy || previous !== data) return;
+      if (latest.id === data.id && latest.pos === data.pos && latest.paused === data.paused) return;
+      if (playing && root.contains(playing.el)) stopSpeech();
+      data = latest;
+      draw();
+    }
+    if (channel) channel.onmessage = refresh;
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) refresh();
+    });
+    function draw() {
+      root.hidden = page === 'index' && data.paused;
+      const {steps, pos, paused} = data, step = steps[pos];
+      const options = steps.map((s, i) =>
+        `<option value="${i}" ${i === pos ? 'selected' : ''}>${i+1}. ${esc(s.label)}</option>`).join('');
+      root.innerHTML = `<div class="jrow">
+        <strong>${esc(data.title)}</strong>
+        ${button('toggle', open ? 'Свернуть' : pos ? 'Продолжить →' : 'Открыть →', 'plain')}</div>
+        ${!open ? `<div class="muted">${esc(step.label)} · ${esc(step.time)}</div>` : `
+        <div class="jrow"><select aria-label="Выбрать фрагмент">${options}</select>
+          <span class="muted">${esc(step.time)}</span></div>
+        <h2 tabindex="-1">${esc(step.title)}</h2>
+        <p class="muted">${esc(step.where)}</p>
+        <p class="passage">${esc(step.body)}</p>
+        <p><b>${esc(step.ask)}</b></p>
+        <details><summary>Подсказка</summary><p class="meaning">${esc(step.hint)}</p></details>
+        ${step.fr ? `<p class="passage" lang="fr">${esc(step.fr)}</p><div class="muted">${esc(step.ru)}</div>` : ''}
+        <div class="jrow">
+          ${canSpeak ? button('listen', '▶ Слушать') : ''}
+          ${canSpeak && step.fr ? button('listen-fr', '▶ Français') : ''}
+          ${step.url ? `<a href="${esc(step.url)}" target="_blank" rel="noopener noreferrer">${esc(step.link)} ↗</a>` : ''}
+        </div>
+        <div class="jrow">
+          ${pos ? button('prev', 'Назад') : ''}
+          ${pos + 1 < steps.length ? button('next', steps[pos+1].label + ' →', 'picked') : button('toggle', 'Закрыть разбор', 'picked')}
+        </div>
+        <div class="jrow jfoot">${button(paused ? 'resume' : 'pause', paused ? 'Вернуть на главную и в советы' : 'Убрать с главной и из советов', 'plain')}</div>`}`;
+    }
+    async function move(action, n) {
+      if (busy) return;
+      busy = true;
+      stopSpeech();
+      try {
+        data = await api(route, {id: data.id, action, n});
+        draw();
+        channel?.postMessage('changed');
+        if (action === 'position') {
+          root.scrollIntoView({block: 'start'});
+          root.querySelector('h2').focus({preventScroll:true});
+        }
+      } catch (err) {
+        root.querySelector('select').value = data.pos;
+        warn(root, err.message);
+      } finally { busy = false; }
+    }
+    root.addEventListener('change', e => {
+      if (e.target.matches('select')) move('position', Number(e.target.value));
+    });
+    root.addEventListener('click', e => {
+      const el = e.target.closest('[data-do]');
+      if (!el || busy) return;
+      const act = el.dataset.do, step = data.steps[data.pos];
+      if (act === 'toggle') {
+        stopSpeech();
+        open = !open;
+        if (!open && location.hash === '#guide') history.replaceState(null, '', location.pathname + location.search);
+        draw();
+      } else if (act === 'listen-fr') speak(root, el, step.frAudio || step.fr, 'fr-FR');
+      else if (act === 'listen') {
+        const parts = [step.title, step.where, step.body, step.ask];
+        if (root.querySelector('details').open) parts.push(step.hint);
+        speak(root, el, parts.join(' '), 'ru-RU');
+      } else if (act === 'next' || act === 'prev') move('position', data.pos + (act === 'next' ? 1 : -1));
+      else move(act);
+    });
+    window.addEventListener('hashchange', () => {
+      if (location.hash !== '#guide') return;
+      if (!open) { open = true; draw(); }
+      root.scrollIntoView({block: 'start'});
+    });
+    draw();
+    if (open) root.scrollIntoView({block: 'start'});
+  }
+
   async function reading(root) {
     let lesson = await api('reading');
     if (!lesson.id) return;
@@ -122,12 +244,11 @@
       if (ready !== -1) return ready;
       return lesson.marks.includes('used-fr-0') ? 1 : 0;
     }
-    let phrase = preferredPhrase(), open = page !== 'index', translated = false, busy = false, voice;
+    let phrase = preferredPhrase(), open = page !== 'index', translated = false, busy = false;
     const index = () => part === 'fr' ? phrase : lesson.pos;
     const marked = (action, n = index()) => lesson.marks.includes(`${action}-${part}-${n}`);
     const record = (action, n = index()) => api('reading', {id: lesson.id, part, action, n});
     const log = action => record(action).catch(() => warn(root, 'Отметка не сохранилась'));
-    const stop = () => { if (voice) speechSynthesis.cancel(); voice = null; };
     function draw() {
       const fr = part === 'fr', n = index(), units = lesson[part], bit = units[n];
       const last = n === units.length - 1;
@@ -146,7 +267,7 @@
         ${translated || marked('hard') ? `<p class="meaning">${esc(bit.ru)}</p>` : ''}
         <div class="jrow">
           ${!open ? button('start', fr ? 'Попробовать · 30 с' : n ? 'Продолжить' : 'Начать · 30 с', 'picked') : ''}
-          ${window.speechSynthesis && window.SpeechSynthesisUtterance ? button('audio', '▶ Слушать') : ''}
+          ${canSpeak ? button('audio', '▶ Слушать') : ''}
           ${!marked('hard') ? button('translation', translated ? 'Скрыть перевод' : 'Перевод') : ''}${link}</div>
         ${open ? `<p>${esc(bit.ask)}</p>
           ${fr && bit.phrase ? `<p lang="fr" class="meaning">${esc(bit.phrase)}</p>` : ''}
@@ -175,7 +296,7 @@
     }
     root.addEventListener('change', async e => {
       if (e.target.id !== 'topics') return;
-      stop();
+      stopSpeech();
       try {
         lesson = await api('reading?id=' + encodeURIComponent(e.target.value));
         translated = false;
@@ -190,19 +311,10 @@
       if (act === 'original') { log(act); return; }
       if (busy) return;
       if (act === 'audio') {
-        if (voice) { stop(); el.textContent = '▶ Слушать'; return; }
-        const speech = new SpeechSynthesisUtterance(lesson[part][index()].original);
-        speech.lang = part === 'fr' ? 'fr-FR' : 'en-US';
-        speech.rate = .88;
-        speech.onend = speech.onerror = event => {
-          if (voice !== speech) return;
-          voice = null; el.textContent = '▶ Слушать';
-          if (event.type === 'error') warn(root, 'Озвучка недоступна на этом устройстве');
-        };
-        el.textContent = '■ Стоп'; voice = speech; speechSynthesis.speak(speech);
-        log(act); return;
+        if (speak(root, el, lesson[part][index()].original, part === 'fr' ? 'fr-FR' : 'en-US')) log(act);
+        return;
       }
-      stop();
+      stopSpeech();
       busy = true;
       try {
         if (act === 'switch') {
@@ -228,11 +340,10 @@
     draw();
     if ('IntersectionObserver' in window) new IntersectionObserver(visible, {threshold: .2}).observe(root);
     document.addEventListener('visibilitychange', visible);
-    window.addEventListener('pagehide', stop);
     visible();
   }
   function mount() {
-    for (const fn of [training, reading]) {
+    for (const fn of [training, reading, guide]) {
       const root = document.getElementById(fn.name);
       if (!root || root.dataset.mounted) continue;
       root.dataset.mounted = '1';

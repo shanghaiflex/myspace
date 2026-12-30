@@ -96,6 +96,34 @@ class Reading(LocalData):
     def act(self, action, n=0, part="text"):
         return reading.update(self.db, dict(id="a", action=action, part=part, n=n))
 
+    def test_bookmark_is_private_and_independent_of_lesson(self):
+        self.assertEqual(reading.guide(self.db), {})
+        step = dict(label="One", time="1 min", title="Title", where="p. 10", body="Text", ask="Why?", hint="Hint")
+        data = dict(id="g", title="Example", focus="Short scenes.", steps=[step, dict(step, ask="How?")])
+        reading.install_guide(self.db, data)
+        change = dict(id="g", action="position", n=1)
+        self.assertEqual(reading.update_guide(self.db, change)["pos"], 1)
+        self.assertIn("How?", reading.guide_focus()[0])
+        reading.install_guide(self.db, data)
+        self.assertEqual(reading.guide(self.db)["pos"], 1)
+        for bad in [dict(n=True), dict(n=-1), dict(n=2), dict(id="a"), dict(action="finished")]:
+            with self.assertRaises(ValueError):
+                reading.update_guide(self.db, dict(change, **bad))
+        with self.assertRaises(ValueError):
+            reading.install_guide(self.db, dict(data, steps=[dict(step, link="Link", url="javascript:alert()")]))
+        reading.update_guide(self.db, dict(id="g", action="pause"))
+        self.assertEqual(reading.guide_focus(), [])
+        self.assertEqual(reading.update_guide(self.db, dict(id="g", action="resume"))["pos"], 1)
+        self.assertEqual(reading.summary(self.db)["marks"], [])
+        self.assertEqual(reading.summary(self.db)["pos"], 0)
+        reading.install_guide(self.db, dict(data, id="g2"))
+        with self.assertRaises(ValueError):
+            reading.update_guide(self.db, change)
+        with self.db:
+            self.db.execute("DELETE FROM lessons")
+        self.assertEqual(reading.summary(self.db), {})
+        self.assertEqual(reading.guide(self.db)["id"], "g2")
+
     def test_progress_and_return(self):
         with patch.object(reading, "today", return_value=dt.date(2026,1,1)):
             self.act("view")

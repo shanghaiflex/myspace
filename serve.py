@@ -29,6 +29,7 @@
   PATCH  /api/rec/<kind>/<id>     body: {verdict: liked|dismissed}  liked also adds it to the catalog
   POST   /api/recs/<kind>/refresh ask for a fresh batch now (scripts/taste_recs.sh) in the background
   GET    /api/reads               Claude's article picks from real RSS feeds (reads.json) + job status
+  GET, POST /api/reading/guide    private book guide, bookmark and pause state
   PATCH  /api/read/<id>           body: {verdict: saved|dismissed|read}  saved goes to the reading list
   POST   /api/reads/refresh       fetch the feeds and ask for fresh picks (scripts/reads.sh)
   GET    /api/french              французский: материалы с разборами, колода слов, ошибки (scripts/french.py)
@@ -365,12 +366,13 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(200, {"ok": True})
         if not self.require_login():
             return
-        if route in ("/api/training", "/api/reading"):
+        if route in ("/api/training", "/api/reading", "/api/reading/guide"):
             args = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             try:
-                if route == "/api/reading":
+                if route != "/api/training":
                     with closing(reading.connect()) as db:
-                        result = reading.summary(db, args.get("id", [None])[0])
+                        result = (reading.guide(db) if route == "/api/reading/guide"
+                                  else reading.summary(db, args.get("id", [None])[0]))
                 else:
                     with closing(H.connect()) as db:
                         result = training.journal(db, args.get("day", [None])[0])
@@ -694,7 +696,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(200, {"ok": True, **stats})
         if not self.require_login():
             return
-        if route in ("/api/training", "/api/reading"):
+        if route in ("/api/training", "/api/reading", "/api/reading/guide"):
             if self.headers.get_content_type() != "application/json":
                 return self.send_json(415, {"error": "Нужен JSON"})
             try:
@@ -703,9 +705,9 @@ class Handler(SimpleHTTPRequestHandler):
                 data = self.read_json()
                 if not isinstance(data, dict):
                     raise ValueError()
-                if route == "/api/reading":
+                if route != "/api/training":
                     with closing(reading.connect()) as db:
-                        result = reading.update(db, data)
+                        result = reading.update_guide(db, data) if route == "/api/reading/guide" else reading.update(db, data)
                 else:
                     with closing(H.connect()) as db:
                         training.update(db, data, dt.datetime.now(H.tz()).date())

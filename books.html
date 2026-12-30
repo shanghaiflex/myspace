@@ -117,6 +117,8 @@
   .rec .acts .take { background: var(--accent); border-color: transparent; color: #fff; }
   @media (max-width: 560px) { .recgrid { grid-template-columns: 1fr; } }
 </style>
+<link rel="stylesheet" href="journal.css?v=b388aafe">
+<script defer src="journal.js?v=e1eac566"></script>
 <link rel="stylesheet" href="theme.css?v=3bc262c1">
 <script src="app.js?v=fa5e779f"></script>
 </head>
@@ -142,6 +144,7 @@
     <div class="control"><span>Сортировка</span><select id="sort" aria-label="Сортировка"><option value="added">добавлено</option><option value="rating">оценка</option><option value="title">название</option><option value="author">автор</option><option value="year">год</option></select>
       <button class="dir" id="dir" aria-label="Направление сортировки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div>
   </div>
+  <section id="guide" class="journal" hidden></section>
   <section class="recs" id="recs" hidden>
     <div class="rechead">
       <h2>Советует Codex</h2>

@@ -175,8 +175,8 @@
     .card.hl .note { font-size: 17px; }
   }
 </style>
-<link rel="stylesheet" href="journal.css?v=308abb8b">
-<script defer src="journal.js?v=e1a5f991"></script>
+<link rel="stylesheet" href="journal.css?v=b388aafe">
+<script defer src="journal.js?v=e1eac566"></script>
 <link rel="stylesheet" href="theme.css?v=3bc262c1">
 <script src="app.js?v=fa5e779f"></script>
 </head>
@@ -287,6 +287,7 @@ Promise.all([j('mixes.json', []), j('/api/weather', null), j('books.json', []), 
   const sd = schedCard(sched);
   if (sd) cards.push(sd);
   cards.push('<section class="journal" id="training" hidden></section><section class="journal" id="reading" hidden></section>');
+  cards.push('<section class="journal" id="guide" hidden></section>');
 
   // «Чем занять» — то, ради чего сайт вообще знает и календарь, и погоду, и длину каждой лекции:
   // не «что посмотреть вообще», а что целиком влезает в ближайшую дыру в дне. Считает /api/fit.
