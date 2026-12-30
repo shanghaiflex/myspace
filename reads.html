@@ -158,8 +158,8 @@
   .done li { font-size: 13.5px; color: var(--text-2); margin: 6px 0; }
   .done a { color: var(--text-2); }
 </style>
-<link rel="stylesheet" href="journal.css?v=1">
-<script defer src="journal.js?v=1"></script>
+<link rel="stylesheet" href="journal.css?v=308abb8b">
+<script defer src="journal.js?v=e1a5f991"></script>
 <link rel="stylesheet" href="theme.css?v=3bc262c1">
 <script src="app.js?v=fa5e779f"></script>
 </head>
@@ -237,6 +237,7 @@ function render(db) {
   $('#done').innerHTML = done.map(h => `<li><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.title)}</a> · ${esc(h.source || '')}</li>`).join('');
 }
 
+document.addEventListener('reading-changed', load);
 async function load() {
   try {
     const db = await fetch('/api/reads', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);

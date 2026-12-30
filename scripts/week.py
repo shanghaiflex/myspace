@@ -77,12 +77,16 @@ def health_part(db, start, end):
                 "rhr": H.avg([d["rhr"] for d in worn]), "hrv": H.avg([d["hrv"] for d in worn]),
                 "steps": H.avg([d["steps"] for d in t]), "workouts": sum(len(H.real_workouts(d)) for d in t),
                 "minutes": sum(w["min"] or 0 for d in t for w in H.real_workouts(d))}
+    def total(stats):
+        measured = f" ({stats['minutes']} мин)" if stats["minutes"] else ""
+        return f"отмечено тренировок {stats['workouts']}{measured}"
+
     a, b = avgs(this), avgs(prev)
     out.append("")
     out.append(f"Эта неделя: сон {hm(a['sleep'])}, глубокий {hm(a['deep'])}, RHR {a['rhr'] or '—'}, HRV {a['hrv'] or '—'}, "
-               f"шаги {a['steps'] or '—'}, тренировок {a['workouts']} ({a['minutes']} мин)")
+               f"шаги {a['steps'] or '—'}, {total(a)}")
     out.append(f"Прошлая неделя: сон {hm(b['sleep'])}, глубокий {hm(b['deep'])}, RHR {b['rhr'] or '—'}, HRV {b['hrv'] or '—'}, "
-               f"шаги {b['steps'] or '—'}, тренировок {b['workouts']} ({b['minutes']} мин)")
+               f"шаги {b['steps'] or '—'}, {total(b)}")
     if any(w.get("manual") for d in tbl for w in H.real_workouts(d)):
         out.append("Включены ручные отметки. Минуты суммируются только там, где известны. Пустой день — нет данных.")
     by = collections.Counter()
@@ -91,7 +95,7 @@ def health_part(db, start, end):
         for w in H.real_workouts(d):
             by[w["ru"]] += 1; mins[w["ru"]] += w["min"] or 0
     if by:
-        out.append("По дисциплинам за неделю: " + ", ".join(f"{k} ×{n} ({mins[k]} мин)" for k, n in by.most_common()))
+        out.append("По дисциплинам за неделю: " + ", ".join(f"{k} ×{n}" + (f" ({mins[k]} мин)" if mins[k] else "") for k, n in by.most_common()))
     out.append(H.last_sports(db, end))
     # Темп по дисциплинам, VO₂max и вес (scripts/vitals.py): «вернуть плавание» — это и темп, а не только факт заплыва.
     try:

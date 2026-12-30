@@ -433,7 +433,7 @@ class Handler(SimpleHTTPRequestHandler):
             db["job"] = RECS_JOB["status"]
             return self.send_json(200, db)
         if route == "/api/reads":
-            db = RD.load()
+            db = reading.catalog()
             db.pop("cache", None)      # сотни кандидатов из лент странице не нужны
             db["job"] = READS_JOB["status"]
             return self.send_json(200, db)
@@ -912,7 +912,7 @@ class Handler(SimpleHTTPRequestHandler):
                 out = RD.verdict(rdid, (body.get("verdict") or "").strip())
             except SystemExit as e:
                 return self.send_json(400, {"error": str(e)})
-            db = RD.load()
+            db = reading.catalog()
             db.pop("cache", None)
             return self.send_json(200, {**out, "reads": db})
         fid = self.path_id("/api/french/")

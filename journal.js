@@ -159,7 +159,7 @@
           </div>
           ${fr && bit.source ? '' : `<p class="muted">${fr ? 'Упражнение по мотивам статьи. ' : ''}${esc(lesson.bridge)}</p>`}
           <div class="jrow"><span class="muted">${fr && bit.source ? '' : esc(lesson.title)}</span>
-          ${!fr && (last || marked('original',0)) ? button('finished',marked('finished',0) ? '✓ Статья прочитана' : 'Прочёл всю статью') : ''}</div>` : ''}
+          ${!fr && (last || marked('original',0) || marked('finished',0)) ? button('finished',marked('finished',0) ? '✓ Статья прочитана' : 'Прочёл всю статью') : ''}</div>` : ''}
         <div class="jrow jfoot">${button('hard',marked('hard') ? 'С переводом' : 'Сложно', 'plain')}
           ${button('later','Завтра','plain')}${button('dismiss','Неинтересно','plain')}${archive}</div>`;
       root.hidden = false;
@@ -217,6 +217,9 @@
         } else {
           if (act === 'start' || act === 'hard') open = true;
           lesson = await record(act);
+          if (['finished','later','dismiss','restore'].includes(act)) {
+            document.dispatchEvent(new Event('reading-changed'));
+          }
         }
         translated = act === 'translation' ? !translated : ['fragment','used','phrase'].includes(act) && translated;
         draw(); visible();

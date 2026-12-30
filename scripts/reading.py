@@ -50,6 +50,28 @@ def report(start, end):
     return ["Чтение по отрывкам (за неделю): " + ", ".join(items)] if items else []
 
 
+def catalog():
+    """Present completed lessons in the existing shelf without exporting the private journal."""
+    catalog = RD.load()
+    if not PATH.exists():
+        return catalog
+    with closing(connect()) as db:
+        completed = db.execute("""SELECT content, min(day) AS day FROM lessons JOIN events USING(id)
+            WHERE action='finished' GROUP BY id ORDER BY day DESC""").fetchall()
+        hidden = {r[0] for r in db.execute("SELECT id FROM lessons WHERE status='dismiss' OR (status='later' AND changed=?)", (str(today()),))}
+    done = []
+    for row in completed:
+        article = json.loads(row["content"])
+        hidden.add(article["id"])
+        done.append(RD.history_entry(dict(article, verdict="read", decidedAt=row["day"])))
+    ids = {x["id"] for x in done}
+    catalog["items"] = [a for a in catalog["items"] if a.get("id") not in hidden]
+    catalog["saved"] = [a for a in catalog["saved"] if a.get("id") not in ids]
+    catalog["history"] = sorted(done + [a for a in catalog["history"] if a.get("id") not in ids],
+                                key=lambda a: a.get("at") or "", reverse=True)
+    return catalog
+
+
 def feedback():
     if not PATH.exists():
         return []
@@ -70,6 +92,8 @@ def summary(db, rid=None):
     data = json.loads(row["content"])
     events = db.execute("SELECT DISTINCT action,part,n FROM events WHERE id=?", (row["id"],))
     marks = [f"{e['action']}-{e['part']}-{e['n']}" for e in events]
+    if any(h.get("id") == row["id"] and h.get("verdict") == "read" for h in RD.load()["history"]):
+        marks.append("finished-text-0")
     status = row["status"]
     if status == "later" and row["changed"] != str(today()):
         status = ""

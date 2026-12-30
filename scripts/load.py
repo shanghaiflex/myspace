@@ -235,9 +235,17 @@ def digest(db=None, weather=True):
     d = summary(db)
     now, today = d["now"], d["now"].date()
     a, c = d["acute"], d["chronicWeek"]
-    lines = ["Нагрузка тренировок (активные ккал за тренировки, ходьба не считается):",
-             f"- последние {ACUTE_DAYS} дней ({today - dt.timedelta(days=ACUTE_DAYS - 1):%d.%m}–{today:%d.%m}, скользящее окно, а не календарная неделя): {a['kcal']} ккал, {a['n']} тренировок, {H.hm(a['min'])}; "
-             f"обычная неделя (среднее четырёх предыдущих): {c['kcal']} ккал, {str(c['n']).replace('.', ',').removesuffix(',0')} тренировок, {H.hm(c['min'])}"]
+    def metrics(x):
+        parts = [f"отмечено тренировок {x['n']}"]
+        if x["min"]:
+            parts.append(H.hm(x["min"]))
+        if x["kcal"]:
+            parts.append(f"{x['kcal']} ккал")
+        return ", ".join(parts)
+
+    lines = ["Нагрузка тренировок по записям (ходьба не считается):",
+             f"- последние {ACUTE_DAYS} дней ({today - dt.timedelta(days=ACUTE_DAYS - 1):%d.%m}–{today:%d.%m}): {metrics(a)}",
+             f"- обычная неделя (среднее четырёх предыдущих): {metrics(c)}"]
     if d["ratio"] is not None:
         lines.append(f"- отношение {d['ratio']:.2f}".replace(".", ",") + f" — {verdict(d['ratio'])}")
     lines.append("- Только зарегистрированные тренировки. Дни без записей не доказывают отдых.")

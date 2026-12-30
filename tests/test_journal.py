@@ -115,6 +115,16 @@ class Reading(LocalData):
         self.assertEqual(self.act("dismiss")["status"], "dismiss")
         self.assertEqual(self.act("restore")["status"], "")
 
+    def test_whole_article_requires_explicit_mark(self):
+        def sample():
+            return dict(history=[], items=[], saved=[{"id": "a"}])
+        with patch.object(reading.RD, "load", side_effect=sample):
+            self.act("fragment")
+            self.assertTrue(reading.catalog()["saved"])
+            self.act("finished")
+            self.assertFalse(reading.catalog()["saved"])
+            self.assertEqual(reading.catalog()["history"][0]["verdict"], "read")
+
     def test_actual_text_only(self):
         bits = [dict(n=i, ru="перевод", ask="вопрос", original="made up") for i in range(3)]
         data = dict(article=0, hook="h", bridge="b", text=bits, fr=bits[:2])

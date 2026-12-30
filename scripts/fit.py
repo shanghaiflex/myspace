@@ -21,7 +21,7 @@ import health as H  # noqa: E402
 import movies as M  # noqa: E402
 import lectures as L  # noqa: E402
 import mixes as X  # noqa: E402
-import reads as RD  # noqa: E402
+import reading  # noqa: E402
 import french as FR  # noqa: E402
 from context import in_progress
 import schedule as S  # noqa: E402
@@ -164,7 +164,7 @@ def mix_pick(now, minutes):
 
 
 def article_pick(now, minutes):
-    db = RD.load()
+    db = reading.catalog()
     cands = []
     for a, saved in [(a, True) for a in db.get("saved") or []] + [(a, False) for a in db.get("items") or []]:
         mins = a.get("minutes") or ARTICLE_MIN
