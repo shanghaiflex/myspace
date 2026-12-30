@@ -176,7 +176,10 @@ def token_ok(tok):
 
 
 # Only the visual assets used by /login are public. Keep page, data and API routes private.
-LOGIN_ASSETS = {"/theme.css", "/assets/mitosis.webp", "/assets/cell.svg", "/assets/source-serif-4.woff2"}
+LOGIN_ASSETS = {
+    "/theme.css", "/assets/mitosis.webp", "/assets/cell.svg",
+    "/assets/tissue.svg", "/assets/optics.svg", "/assets/manrope-latin.woff2", "/assets/manrope-cyrillic.woff2",
+}
 with open(os.path.join(ROOT, "theme.css"), "rb") as css:
     THEME_VERSION = hashlib.md5(css.read()).hexdigest()[:8]  # same cache key as scripts/deploy.sh
 

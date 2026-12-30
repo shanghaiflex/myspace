@@ -20,25 +20,45 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  // Без JS ссылки остаются видимыми. На узком экране открываем их по кнопке.
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.textContent = 'Разделы';
-  button.setAttribute('aria-controls', 'sections');
-  const expand = open => button.setAttribute('aria-expanded', String(open));
-  expand(false);
-  nav.insertBefore(button, nav.querySelector('#sections'));
-  button.addEventListener('click', () => expand(button.getAttribute('aria-expanded') !== 'true'));
-  document.addEventListener('click', e => {
-    if (!nav.contains(e.target)) expand(false);
-  });
-  nav.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
-      expand(false);
-      button.focus();
+  // Одни и те же ссылки остаются доступны без JS и в компактном меню.
+  const sections = nav.querySelector('#sections');
+  const links = [...sections.children];
+  const compact = matchMedia('(max-width: 860px)');
+  const home = links.find(link => link.getAttribute('href') === 'index.html');
+  const health = links.find(link => link.getAttribute('href') === 'health.html');
+  const library = links.filter(link => /^(films|books|mixes|lectures|reads|french)\.html$/.test(link.getAttribute('href')));
+  const other = links.filter(link => link !== home && link !== health && !library.includes(link));
+
+  function dropdown(title, items) {
+    const group = document.createElement('details');
+    const trigger = document.createElement('summary');
+    const panel = document.createElement('div');
+    group.name = 'sections';
+    trigger.textContent = title;
+    panel.append(...items);
+    group.append(trigger, panel);
+    return group;
+  }
+  function arrange() {
+    if (compact.matches) sections.replaceChildren(dropdown('Разделы', links));
+    else sections.replaceChildren(home, dropdown('Медиатека', library), health, dropdown('Ещё', other));
+  }
+  arrange();
+  compact.addEventListener('change', arrange);
+
+  function closeOutside(target) {
+    for (const group of sections.querySelectorAll('details[open]')) {
+      if (!group.contains(target)) group.open = false;
     }
-  });
-  nav.addEventListener('focusout', e => {
-    if (e.relatedTarget && !nav.contains(e.relatedTarget)) expand(false);
+  }
+  document.addEventListener('click', e => closeOutside(e.target));
+  document.addEventListener('focusin', e => closeOutside(e.target));
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const group = sections.querySelector('details[open]');
+    if (group) {
+      group.open = false;
+      group.querySelector('summary').focus();
+    }
   });
 });

@@ -200,8 +200,8 @@
     .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 18px 12px; }
   }
 </style>
-<link rel="stylesheet" href="theme.css?v=db0ad53d">
-<script src="app.js?v=6b982f0c"></script>
+<link rel="stylesheet" href="theme.css?v=c3b2c831">
+<script src="app.js?v=269ffabf"></script>
 </head>
 <body data-page="mixes">
 
@@ -874,7 +874,7 @@ $('#grid').addEventListener('click', e => {
 });
 $('#addUrl').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.value.trim()) addUrl(e.target.value.trim()); });
 document.addEventListener('keydown', e => {
-  if (e.target.matches('input, textarea')) return;
+  if (e.target.matches('input, textarea') || e.target.closest('.nav')) return;
   if (e.code === 'Space') { e.preventDefault(); toggle(); }
   else if (e.key === 'ArrowRight' && e.shiftKey) seekBy(30);
   else if (e.key === 'ArrowLeft' && e.shiftKey) seekBy(-30);
