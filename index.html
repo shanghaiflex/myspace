@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Body Without Organs</title>
-<link rel="icon" type="image/svg+xml" href="assets/cell.svg">
+<link rel="icon" type="image/svg+xml" href="assets/cell.svg?v=33162c15">
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; }
@@ -31,12 +31,14 @@
   .item:first-of-type { border-top: 1px solid var(--rule); }
   .item .eyebrow { margin-bottom: 7px; }
   .item h3 { font-family: var(--display); font-weight: 500; font-size: 16px; line-height: 1.2; margin: 0;
-    overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
   .item .sub { font-size: 12.5px; font-style: italic; color: var(--text-2); margin-top: 3px; }
   .item .note { font-size: 12.5px; line-height: 1.45; color: var(--text-2); margin: 7px 0 0;
     overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-  .item .row { gap: 12px; }
-  .item .img.sq { width: 56px; height: 56px; } .item .img.wide { width: 84px; height: 48px; } .item .img.book { width: 44px; height: 66px; }
+  .item .row { align-items: center; gap: clamp(14px, 4%, 20px); }
+  .item .img.sq { width: min(27%, 96px); aspect-ratio: 1; }
+  .item .img.wide { width: min(37%, 144px); aspect-ratio: 16 / 9; }
+  .item .img.book { width: min(22%, 78px); aspect-ratio: 2 / 3; }
   a.item:hover h3 { color: var(--accent); }
   .item .acts { display: flex; gap: 16px; margin-top: 9px; flex-wrap: wrap; align-items: center; }
   .item .acts button.btn { border: 0; background: none; padding: 0; color: var(--text-3); cursor: pointer; }
@@ -44,11 +46,11 @@
   .item.gone { opacity: .4; pointer-events: none; }
   /* Инбокс и вопрос по-французски — единственные карточки полки, где надо что-то нажать. */
   .item .opts { display: grid; gap: 6px; margin-top: 9px; }
-  .item .opts button { text-align: left; font: inherit; font-size: 13.5px; background: none; border: 1px solid var(--line);
+  .item .opts button { text-align: left; font: inherit; font-size: 15px; background: none; border: 1px solid var(--line);
     padding: 7px 10px; color: var(--text); cursor: pointer; }
   .item .opts button:hover { border-color: var(--text); }
   .item .gap { display: flex; gap: 8px; margin-top: 9px; }
-  .item .gap input { flex: 1; min-width: 0; font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--line);
+  .item .gap input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 6px 8px; border: 1px solid var(--line);
     background: var(--surface); color: var(--text); }
   .item .verdict { font-size: 13px; margin-top: 8px; line-height: 1.45; }
   .item .verdict.ok { color: var(--ok); } .item .verdict.bad { color: var(--accent); }
@@ -72,7 +74,6 @@
   a.row:hover h2 { color: var(--accent); }
   .row .img { flex: 0 0 auto; overflow: hidden; background: var(--surface-2); border: 1px solid var(--line); }
   .row .img img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .img.sq { width: 84px; height: 84px; } .img.wide { width: 132px; height: 74px; } .img.book { width: 64px; height: 96px; }
   .row .txt { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
   .row .txt h2 { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .prog { height: 2px; background: color-mix(in srgb, var(--text) 16%, transparent); overflow: hidden; margin-top: 6px; }
@@ -110,7 +111,7 @@
   .hours .t { font-size: 12.5px; font-variant-numeric: tabular-nums; }
   @media (max-width: 900px) { .hours { margin-left: 0; width: 100%; } }
 
-  /* Расписание: строка событий, прошедшие приглушены, текущее — киноварью. */
+  /* Расписание: строка событий, прошедшие приглушены, текущее — акцентным цветом. */
   .sc .chips { display: flex; gap: 6px 24px; flex-wrap: wrap; }
   .sc .ch { display: inline-flex; align-items: baseline; gap: 9px; font-size: 15.5px; }
   .sc .ch .tm { font-family: var(--sans); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase;
@@ -130,7 +131,7 @@
   .fit .pick:first-child { padding-left: 0; border-left: 0; }
   .fit .picks > :last-child { padding-right: 0; }
   a.fit-pick:hover .t { color: var(--accent); }
-  .fit .pick .img { width: 66px; height: 50px; flex: 0 0 auto; overflow: hidden; background: var(--surface-2);
+  .fit .pick .img { width: min(27%, 100px); aspect-ratio: 4 / 3; flex: 0 0 auto; overflow: hidden; background: var(--surface-2);
     border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 22px; }
   .fit .pick .img img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .fit .pick .txt { min-width: 0; }
@@ -171,18 +172,17 @@
     .wrap { padding: 26px 16px 80px; } .cards { gap: 0 20px; margin-top: 6px; }
     .card { padding: 13px 0 22px; } .card h2 { font-size: 20px; }
     .stats { gap: 14px 24px; } .stats b { font-size: 19px; }
-    .img.sq { width: 72px; height: 72px; } .img.wide { width: 112px; height: 63px; }
     .card.hl .note { font-size: 17px; }
   }
 </style>
-<link rel="stylesheet" href="theme.css?v=c3b2c831">
-<script src="app.js?v=269ffabf"></script>
+<link rel="stylesheet" href="theme.css?v=23d6c1f4">
+<script src="app.js?v=fa5e779f"></script>
 </head>
 <body data-page="index">
 <header class="bar"><div class="bar-inner">
   <nav class="nav" aria-label="Разделы сайта">
-    <a class="brand" href="index.html">Body Without Organs</a>
-    <div id="sections"><a href="index.html" class="on" aria-current="page">Главная</a><a href="films.html">Фильмы</a><a href="books.html">Книги</a><a href="mixes.html">Миксы</a><a href="lectures.html">Лекции</a><a href="health.html">Well-being</a><a href="pantry.html">Еда</a><a href="spend.html">Траты</a><a href="invest.html">Инвест</a><a href="reads.html">Читать</a><a href="french.html">Французский</a><a href="home.html">Дом</a></div>
+    <a class="brand" href="index.html" aria-label="Body Without Organs — главная" aria-current="page">Body Without Organs</a>
+    <div id="sections"><a href="films.html">Фильмы</a><a href="books.html">Книги</a><a href="mixes.html">Миксы</a><a href="lectures.html">Лекции</a><a href="health.html">Well-being</a><a href="pantry.html">Еда</a><a href="spend.html">Траты</a><a href="invest.html">Инвест</a><a href="reads.html">Читать</a><a href="french.html">Французский</a><a href="home.html">Дом</a></div>
   </nav>
 </div></header>
 
@@ -311,12 +311,12 @@ Promise.all([j('mixes.json', []), j('/api/weather', null), j('books.json', []), 
     const sign = t => (t > 0 ? '+' : '') + t + '°';
     const rainy = wx.hours.filter(h => h.day && (h.precipProb || 0) >= 40);
     const precip = wx.today.precipSum > 0 || wx.today.precipProbMax >= 40
-      ? `${wx.today.precipSum > 0 ? wx.today.precipSum + ' мм' : 'осадки'}, ${wx.today.precipProbMax}%${rainy.length ? ` в ${rainy[0].time}–${rainy[rainy.length - 1].time}` : ''}`
+      ? `${wx.today.precipSum > 0 ? wx.today.precipSum + '\u00a0мм' : 'осадки'}, ${wx.today.precipProbMax}%${rainy.length ? ` в ${rainy[0].time}–${rainy[rainy.length - 1].time}` : ''}`
       : 'без осадков';
     cards.push(`<div class="card c12 wx"><div class="wxrow">
         <span class="wxicon">${weatherIcon(wx.now.icon)}</span><span class="wxtemp">${sign(wx.now.temp)}</span>
         <div class="wxtxt"><div class="t">${esc(wx.now.condition)}, ощущается ${sign(wx.now.feels)}</div>
-          <div class="s">${esc(wx.city)} · днём ${sign(wx.today.tmax)}, ночью ${sign(wx.today.tmin)} · ${precip} · ветер ${wx.now.wind} м/с</div></div>
+          <div class="s">${esc(wx.city)} · днём ${sign(wx.today.tmax)}, ночью ${sign(wx.today.tmin)} · ${precip} · ветер ${wx.now.wind}&nbsp;м/с</div></div>
         <div class="hours">${wx.hours.slice(0, 12).map(h => `<div class="hr ${(h.precipProb || 0) >= 40 ? 'wet' : ''}"><div class="s">${h.time.slice(0, 2)}</div><div class="ic">${weatherIcon(h.icon)}</div><div class="t">${sign(h.temp).replace('°', '')}</div></div>`).join('')}</div>
       </div></div>`);
   }

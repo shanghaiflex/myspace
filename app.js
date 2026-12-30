@@ -24,10 +24,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const sections = nav.querySelector('#sections');
   const links = [...sections.children];
   const compact = matchMedia('(max-width: 860px)');
-  const home = links.find(link => link.getAttribute('href') === 'index.html');
   const health = links.find(link => link.getAttribute('href') === 'health.html');
   const library = links.filter(link => /^(films|books|mixes|lectures|reads|french)\.html$/.test(link.getAttribute('href')));
-  const other = links.filter(link => link !== home && link !== health && !library.includes(link));
+  const other = links.filter(link => link !== health && !library.includes(link));
 
   function dropdown(title, items) {
     const group = document.createElement('details');
@@ -41,7 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function arrange() {
     if (compact.matches) sections.replaceChildren(dropdown('Разделы', links));
-    else sections.replaceChildren(home, dropdown('Медиатека', library), health, dropdown('Ещё', other));
+    else sections.replaceChildren(dropdown('Медиатека', library), health, dropdown('Ещё', other));
   }
   arrange();
   compact.addEventListener('change', arrange);

@@ -187,7 +187,7 @@ LOGIN_HTML = """<!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Вход · Body Without Organs</title>
-<link rel="icon" type="image/svg+xml" href="/assets/cell.svg">
+<link rel="icon" type="image/svg+xml" href="/assets/cell.svg?v=33162c15">
 <link rel="stylesheet" href="/theme.css?v={theme}">
 </head><body class="login">
 <form method="post" action="/login">
