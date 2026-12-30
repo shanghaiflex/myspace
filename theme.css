@@ -242,6 +242,7 @@ main.wrap > .head:has(h1) + .tools { margin-top: -6px; }
 .control { font-size: 13px; }
 .control .dir:hover { background: var(--surface-2); }
 .search input:focus, .addbox input:focus { box-shadow: none; border-color: var(--accent); }
+.search input { text-overflow: ellipsis; }
 @media (max-width: 1080px) {
   .tools .spacer { display: none; }
   .tools .segmented { width: 100%; }
@@ -293,6 +294,7 @@ td, .n, output, .score, .hero div b { font-variant-numeric: tabular-nums; }
 .hero .btn.play:hover { background: var(--accent); color: var(--accent-text); }
 .rec .cv:empty, .item .img:empty, .pick .img:empty {
   background: var(--surface-2) url(assets/cell.svg) center / 50% auto no-repeat; }
+.grid .card .missing-art { background: var(--surface-2) url(assets/cell.svg) center / 28% auto no-repeat; }
 .hero .art .cover:empty { background: var(--surface-2); }
 .hero .art .cover:empty::after { content: ""; width: 75%; aspect-ratio: 4/3;
   background: url(assets/figures.webp) var(--figure) / 300% 400% no-repeat;

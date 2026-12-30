@@ -4,7 +4,10 @@ document.documentElement.classList.add(window.BoW ? 'bow' : 'has-menu');
 // Если внешняя обложка недоступна, оставляем скетч из темы.
 document.addEventListener('error', event => {
   const image = event.target;
-  if (image instanceof HTMLImageElement && image.matches('#heroCover > img, .rec .cv > img')) {
+  if (!(image instanceof HTMLImageElement)) return;
+  if (image.matches('#heroCover > img, .rec .cv > img, .item .img > img')) image.remove();
+  else if (image.matches('.grid .cover > img, .grid .poster > img')) {
+    image.parentElement.classList.add('missing-art');
     image.remove();
   }
 }, true);
