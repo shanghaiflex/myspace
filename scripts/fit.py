@@ -23,6 +23,7 @@ import lectures as L  # noqa: E402
 import mixes as X  # noqa: E402
 import reads as RD  # noqa: E402
 import french as FR  # noqa: E402
+from context import in_progress
 import schedule as S  # noqa: E402
 import sun as SUN  # noqa: E402
 import weather as W  # noqa: E402
@@ -122,13 +123,13 @@ def best(cands, minutes):
 def lecture_pick(now, minutes):
     db = L.load()
     ls = db.get("lectures") or []
-    listening = sorted([l for l in ls if l.get("status") == "listening"], key=lambda l: -(l.get("touchedAt") or 0))
-    queued = sorted([l for l in ls if l.get("status") == "queued"], key=lambda l: (l.get("queuedAt") or 0))
+    listening = sorted([l for l in ls if in_progress(l)], key=lambda l: -(l.get("touchedAt") or 0))
+    queued = sorted([l for l in ls if l.get("status") == "queued" and not in_progress(l)], key=lambda l: (l.get("queuedAt") or 0))
     cands = []
     for l in listening + queued:
         if not l.get("duration"):
             continue
-        resume = l.get("status") == "listening"
+        resume = in_progress(l)
         left = (l["duration"] - (l.get("position") or 0)) / 60
         if left < 2:
             continue
@@ -167,7 +168,7 @@ def article_pick(now, minutes):
     cands = []
     for a, saved in [(a, True) for a in db.get("saved") or []] + [(a, False) for a in db.get("items") or []]:
         mins = a.get("minutes") or ARTICLE_MIN
-        cands.append({"kind": "article", "title": a["title"], "minutes": mins, "resume": saved,
+        cands.append({"kind": "article", "title": a["title"], "minutes": mins, "resume": False,
                       "sub": f"{hm(mins)} · {a.get('source') or ''}".strip(" ·"),
                       "url": a["url"], "external": True, "image": a.get("image"),
                       "why": "отложено в список чтения" if saved else "совет дня"})

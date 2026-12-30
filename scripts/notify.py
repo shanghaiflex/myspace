@@ -30,6 +30,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import invest
 import health as H  # noqa: E402
 import selfcheck as SC  # noqa: E402
 import vacuum_monitor as VM  # noqa: E402
@@ -125,7 +126,7 @@ def invest_items(now=None):
         except Exception:
             continue
         if now - at <= dt.timedelta(hours=INVEST_FRESH_HOURS):
-            out.append({"id": x["id"], "kind": "invest", "title": x["title"], "body": x["body"], "at": x["at"],
+            out.append({"id": x["id"], "kind": "invest", "title": x["title"], "body": invest.with_profit(x["title"], x["body"], at), "at": x["at"],
                         "page": "invest"})
     return out
 

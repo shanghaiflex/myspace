@@ -175,6 +175,8 @@
     .card.hl .note { font-size: 17px; }
   }
 </style>
+<link rel="stylesheet" href="journal.css?v=1">
+<script defer src="journal.js?v=1"></script>
 <link rel="stylesheet" href="theme.css?v=3bc262c1">
 <script src="app.js?v=fa5e779f"></script>
 </head>
@@ -284,6 +286,7 @@ Promise.all([j('mixes.json', []), j('/api/weather', null), j('books.json', []), 
 
   const sd = schedCard(sched);
   if (sd) cards.push(sd);
+  cards.push('<section class="journal" id="training" hidden></section><section class="journal" id="reading" hidden></section>');
 
   // «Чем занять» — то, ради чего сайт вообще знает и календарь, и погоду, и длину каждой лекции:
   // не «что посмотреть вообще», а что целиком влезает в ближайшую дыру в дне. Считает /api/fit.
@@ -452,9 +455,9 @@ Promise.all([j('mixes.json', []), j('/api/weather', null), j('books.json', []), 
     const les = (m && m.lesson) || {};
     const n = (les.quiz || []).length, w = (les.words || []).length;
     const more = due ? `${due} ${due % 10 === 1 && due % 100 !== 11 ? 'слово' : 'слов'} к повторению` : '';
-    if (!m) return `<a class="item" href="french.html"><div class="eyebrow">Французский${more ? ` <span class="more">${esc(more)}</span>` : ''}</div>
+    if (!m) return `<a class="item fr-material" href="french.html"><div class="eyebrow">Французский${more ? ` <span class="more">${esc(more)}</span>` : ''}</div>
       <div class="row"><div class="txt"><h3>Повторить слова</h3><div class="sub">материалы кончились — на странице можно попросить новые</div></div></div></a>`;
-    return `<a class="item" href="french.html"><div class="eyebrow">Французский${more ? ` <span class="more">${esc(more)}</span>` : ''}</div>
+    return `<a class="item fr-material" href="french.html"><div class="eyebrow">Французский${more ? ` <span class="more">${esc(more)}</span>` : ''}</div>
       <div class="row"><div class="img ${m.kind === 'video' ? 'wide' : 'sq'}">${m.image ? `<img src="${esc(m.image)}" alt="" onerror="this.remove()">` : ''}</div>
         <div class="txt"><h3>${esc(m.title)}</h3><div class="sub">${esc([m.source, m.minutes ? m.minutes + ' мин' : '', les.builtAt ? `${w} слов · тест из ${n}` : 'разбор собирается'].filter(Boolean).join(' · '))}</div></div></div></a>`;
   };
@@ -488,6 +491,7 @@ Promise.all([j('mixes.json', []), j('/api/weather', null), j('books.json', []), 
       box.querySelectorAll('[data-rv]').forEach(x => x.classList.toggle('on', x.dataset.rv === v));
     } catch (err) { b.textContent = 'Ошибка: ' + err.message; }
   });
+  document.dispatchEvent(new Event("journal-ready"));
   const shelfEl = document.getElementById('shelf');
   shelfEl.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return;

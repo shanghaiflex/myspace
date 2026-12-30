@@ -19,6 +19,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from context import in_progress
 import health as H  # noqa: E402
 import lectures as L  # noqa: E402
 import mixes as X  # noqa: E402
@@ -28,7 +29,6 @@ import nights as NI  # noqa: E402
 import schedule as S  # noqa: E402
 
 DAYS = 7
-GOAL_KINDS = ("плавание", "силовая", "бег", "велосипед")   # дисциплины из health/goals.md
 ROUTINE = ("работа",)
 
 
@@ -61,11 +61,11 @@ def _in(when, start, end):
 def health_part(db, start, end):
     tbl = H.daily(db, DAYS * 2, end)          # 14 дней, кончая вчера, свежие сверху
     this, prev = tbl[:DAYS], tbl[DAYS:DAYS * 2]
-    out = ["## Тело за неделю (сон засчитан на утро; «без часов» — часы не носились, это пропуск, а не событие)",
+    out = ["## Тело за неделю (сон засчитан на утро; «без часов» — данные неполные)",
            "дата       сон    глубокий  RHR  HRV   шаги   тренировки"]
     for d in this:
         s = d["sleep"]
-        w = "; ".join(f"{x['ru']} {x['min']} мин" + (f" {x['km']} км" if x['km'] else "") for x in d["workouts"]) or "—"
+        w = "; ".join(H.workout_text(x) for x in H.real_workouts(d)) or "—"
         out.append(f"{d['date'][5:]} {d['dow']}  {hm(s['total']) if s else '—':6} {hm(s['deep']) if s else '—':8}  "
                    f"{d['rhr'] or '—':>3}  {d['hrv'] or '—':>3}  {d['steps'] if d['steps'] is not None else '—':>6}  {w}"
                    + ("   ← без часов" if d["noWatch"] else ""))
@@ -75,27 +75,24 @@ def health_part(db, start, end):
         return {"sleep": H.avg([d["sleep"]["total"] for d in worn if d["sleep"]]),
                 "deep": H.avg([d["sleep"]["deep"] for d in worn if d["sleep"]]),
                 "rhr": H.avg([d["rhr"] for d in worn]), "hrv": H.avg([d["hrv"] for d in worn]),
-                "steps": H.avg([d["steps"] for d in t]), "workouts": sum(len(d["workouts"]) for d in t),
-                "minutes": sum(w["min"] for d in t for w in d["workouts"])}
+                "steps": H.avg([d["steps"] for d in t]), "workouts": sum(len(H.real_workouts(d)) for d in t),
+                "minutes": sum(w["min"] or 0 for d in t for w in H.real_workouts(d))}
     a, b = avgs(this), avgs(prev)
     out.append("")
     out.append(f"Эта неделя: сон {hm(a['sleep'])}, глубокий {hm(a['deep'])}, RHR {a['rhr'] or '—'}, HRV {a['hrv'] or '—'}, "
                f"шаги {a['steps'] or '—'}, тренировок {a['workouts']} ({a['minutes']} мин)")
     out.append(f"Прошлая неделя: сон {hm(b['sleep'])}, глубокий {hm(b['deep'])}, RHR {b['rhr'] or '—'}, HRV {b['hrv'] or '—'}, "
                f"шаги {b['steps'] or '—'}, тренировок {b['workouts']} ({b['minutes']} мин)")
+    if any(w.get("manual") for d in tbl for w in H.real_workouts(d)):
+        out.append("Включены ручные отметки. Минуты суммируются только там, где известны. Пустой день — нет данных.")
     by = collections.Counter()
     mins = collections.Counter()
     for d in this:
-        for w in d["workouts"]:
-            by[w["ru"]] += 1; mins[w["ru"]] += w["min"]
+        for w in H.real_workouts(d):
+            by[w["ru"]] += 1; mins[w["ru"]] += w["min"] or 0
     if by:
         out.append("По дисциплинам за неделю: " + ", ".join(f"{k} ×{n} ({mins[k]} мин)" for k, n in by.most_common()))
-    # Когда каждая дисциплина из целей была в последний раз — за 90 дней, чтобы «плавания нет с августа» было цифрой.
-    last = {}
-    for d in H.daily(db, 90, end):
-        for w in d["workouts"]:
-            last.setdefault(w["ru"], d["date"])
-    out.append("Последний раз: " + ", ".join(f"{k} — {last[k][5:] if k in last else 'не было за 90 дней'}" for k in GOAL_KINDS))
+    out.append(H.last_sports(db, end))
     # Темп по дисциплинам, VO₂max и вес (scripts/vitals.py): «вернуть плавание» — это и темп, а не только факт заплыва.
     try:
         import vitals
@@ -110,7 +107,7 @@ def media_part(start, end):
     out = ["\n## Что слушал, читал и смотрел"]
     lec = L.load()
     done = [l for l in lec["lectures"] if l.get("status") == "listened" and _in(l.get("listenedAt"), start, end)]
-    now = [l for l in lec["lectures"] if l.get("status") == "listening"]
+    now = [l for l in lec["lectures"] if in_progress(l)]
     if done:
         out.append("Лекции дослушал: " + "; ".join(f"{l['title']} ({H.hm((l.get('duration') or 0) / 60)})" for l in done))
     if now:
@@ -143,7 +140,7 @@ def media_part(start, end):
         ok = sum(1 for a in ans if a.get("correct"))
         out.append(f"Французский: {len(ans)} ответов, верных {ok}; слов к повторению {len(fr.get('cards', []))}")
     else:
-        out.append("Французский: за неделю ни одного ответа")
+        out.append("Французский: за неделю нет ответов именно в тестах")
     # Вердикты по советам — по всем видам разом: это и есть обратная связь, ради которой советы существуют.
     v = collections.Counter()
     t = _load("taste_recs.json")
@@ -242,6 +239,11 @@ def digest(db=None, today=None):
         print(f"week: me: {e}", file=sys.stderr)
     out += health_part(db, start, end)
     out += media_part(start, end)
+    try:
+        import reading
+        out += reading.report(start, end)
+    except Exception as e:
+        print(f"week: reading: {e}", file=sys.stderr)
     out += spend_part(start, end)
     out += calendar_part(today)
     out += nights_part(db)

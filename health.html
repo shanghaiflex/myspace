@@ -70,6 +70,8 @@
     .note { font-size: 18px; } .hist .it { grid-template-columns: 1fr; gap: 2px; }
   }
 </style>
+<link rel="stylesheet" href="journal.css?v=1">
+<script defer src="journal.js?v=1"></script>
 <link rel="stylesheet" href="theme.css?v=3bc262c1">
 <script src="taste.js"></script>
 <script src="app.js?v=fa5e779f"></script>
@@ -84,6 +86,7 @@
 
 <main class="wrap">
   <div class="head"><h1>Well-being</h1><div class="sub" id="fresh"></div></div>
+  <section id="training" class="journal" hidden></section>
   <div class="grid" id="grid"><div class="card"><div class="empty">Загружаю…</div></div></div>
   <!-- Советы по стартам (races.json, scripts/races.py): те же кнопки, что у фильмов; «Хочу» пишет старт в календарь. -->
   <section class="recs" id="recs" hidden>
@@ -106,7 +109,7 @@ const dt = s => s ? new Date(s) : null;
 const fmtTs = s => { const d = dt(s); return d ? d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '—'; };
 const ago = s => { const d = dt(s); if (!d) return 'данных ещё нет'; const m = Math.round((Date.now() - d) / 60000);
   return m < 2 ? 'только что' : m < 60 ? `${m} мин назад` : m < 1440 ? `${Math.round(m / 60)} ч назад` : `${Math.round(m / 1440)} дн назад`; };
-const wk = w => `${w.ru} ${w.min} мин${w.km ? ` · ${w.km} км` : ''}${w.hr ? ` · пульс ${w.hr}` : ''}${w.trivial ? ' · дорога' : ''}`;
+const wk = w => `${w.ru}${w.min ? " " + w.min + " мин" : ""}${w.manual ? " · вручную" : ""}${w.km ? ` · ${w.km} км` : ''}${w.hr ? ` · пульс ${w.hr}` : ''}${w.trivial ? ' · дорога' : ''}`;
 
 let busy = false;
 // Советы по стартам стоят сразу под заметкой, а не под таблицей и историей (29.09.2026): внизу страницы
@@ -167,6 +170,7 @@ async function load() {
   };
   if (running || busy) { busy = running; setTimeout(load, 5000); }
 }
+document.addEventListener('training-changed', load);
 load();
 Taste.mount({
   kind: 'race',

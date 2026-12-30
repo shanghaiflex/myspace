@@ -12,10 +12,8 @@
   проверить глазами в «Здоровье». Сравнивается неделя, кончая сегодня, с обычной неделей четырёх предыдущих
   (ACUTE_DAYS против CHRONIC_WEEKS) — отношение выше 1,3 значит «больше привычного», выше 1,5 — резкий скачок.
 
-  Календарь как источник тренировок. Событие со спортом в названии (SPORTS) сопоставляется с записью часов
-  по времени: совпало — тренировка получает имя события («забег: Московский марафон»), не совпало — считается
-  по календарю с оценкой ккал по моему же расходу в минуту для этого вида, но не больше моей обычной
-  такой тренировки (блок в календаре часто шире самой игры). Старт (RACE) впереди на RACE_AHEAD дней
+  Календарь уточняет название подтверждённого занятия. Вручную можно отметить и занятие без часов.
+  Старт (RACE) впереди на RACE_AHEAD дней
   выводится отдельно, с погодой на месте старта, если место удаётся найти в названии.
 
 Usage:
@@ -26,28 +24,28 @@ import datetime as dt
 import json
 import os
 import re
-import statistics
 import sys
 import urllib.parse
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import training
 import health as H  # noqa: E402
 
 ACUTE_DAYS = 7
 CHRONIC_WEEKS = 4
-HISTORY_DAYS = 180          # откуда берётся мой расход в минуту по видам
 SKIP = {"walking"}          # движение дня, а не тренировка
 MATCH_SLACK = 60            # минут: запись часов и событие календаря — одно и то же, если так близко
 RACE_AHEAD = 3              # дней вперёд, на которые смотрим старты
-FALLBACK_RATE, FALLBACK_CAP = 7.0, 1000   # ккал/мин и потолок для вида, которого часы ещё не видели
 
 # Вид спорта по словам в названии события. Порядок важен: «велозабег» — велосипед, а не бег.
 SPORTS = [
     ("cycling", r"вело|gran ?fondo|гранфондо|шоссейн|\bbike\b|cycling"),
     ("swimBikeRun", r"триатлон|triathlon|ironman|айронмен"),
     ("swimming", r"плаван|заплыв|бассейн|swim"),
+    ("downhillSkiing", r"горн\w* лыж|горнолыж"),
+    ("crossCountrySkiing", r"лыж|\bski(?:ing)?\b"),
     ("running", r"марафон|забег|пробежк|\bбег\b|трейл|parkrun|паркран|\brun\b"),
     ("tennis", r"теннис|tennis|падел|padel"),
     ("traditionalStrengthTraining", r"силов|тренировка в зале|\bзал\b|gym"),
@@ -80,23 +78,18 @@ def workouts(db, since):
     return out
 
 
-def rates(ws):
-    """Мой расход по видам: медиана ккал в минуту и обычная (медианная) тренировка целиком — для оценки того, что
-    часы не записали. Потолок именно обычная, а не самая тяжёлая: блок в календаре шире игры, а от оценки
-    зависит, увидит ли заметка скачок нагрузки, — пусть лучше недооценит, чем напугает."""
-    by = {}
-    for w in ws:
-        if w["kcal"] and w["min"] >= 10:
-            by.setdefault(w["kind"], []).append(w)
-    return {k: (statistics.median(x["kcal"] / x["min"] for x in v), statistics.median(x["kcal"] for x in v)) for k, v in by.items()}
-
-
-def calendar(first, days):
+def calendar(first, days, cached=False):
     """Мои события со спортом в названии, от `first` на `days` дней. Без сети и без календаря — пусто, а не ошибка."""
     try:
         import schedule as S
-        cal = S.agenda(days=days, start_date=first, skip=S.hidden_calendars())
-    except Exception:
+        text = None
+        if cached:
+            with open(S.CACHE, encoding="utf-8") as f:
+                text = f.read()
+            if not text:
+                return []
+        cal = S.agenda(days=days, start_date=first, skip=S.hidden_calendars(), text=text)
+    except (Exception, SystemExit):
         return []
     out = []
     for date, evs in cal.items():
@@ -113,7 +106,7 @@ def calendar(first, days):
 def overlaps(w, e):
     """Та же тренировка: тот же вид (или часы не знали вида) и близко по времени. Без вида пробежка в 09:51
     сопоставлялась с теннисом в 11:00 — он в пределах часа, — а сам теннис из нагрузки пропадал."""
-    if w["kind"] != e["kind"] and w["kind"] not in ("other", "crossTraining", "mixedCardio"):
+    if training.group(w["kind"]) != training.group(e["kind"]) and w["kind"] not in ("other", "crossTraining", "mixedCardio"):
         return False
     slack = dt.timedelta(minutes=MATCH_SLACK)
     if e["allday"]:
@@ -122,15 +115,14 @@ def overlaps(w, e):
 
 
 def sessions(db, now=None):
-    """Все тренировки за окно — записанные часами и те, что есть только в календаре."""
+    """Подтверждённые тренировки за окно. Календарь уточняет название."""
     now = now or dt.datetime.now(H.tz())
     today = now.date()
     first = today - dt.timedelta(days=ACUTE_DAYS * (CHRONIC_WEEKS + 1) - 1)
-    ws = workouts(db, dt.datetime.combine(today - dt.timedelta(days=HISTORY_DAYS), dt.time(0), H.tz()))
-    rate = rates(ws)
-    ws = [w for w in ws if w["start"].date() >= first and w["kind"] not in SKIP]
+    ws = workouts(db, dt.datetime.combine(first, dt.time(0), H.tz()))
+    ws = [w for w in ws if first <= w["start"].date() <= today and w["kind"] not in SKIP]
     evs = calendar(first, (today - first).days + 1 + RACE_AHEAD)
-    past, ahead = [], []
+    ahead = []
     for e in evs:
         if e["start"] > now:
             ahead.append(e)
@@ -140,35 +132,31 @@ def sessions(db, now=None):
             for w in hit:
                 w["event"] = e["title"]; w["race"] = e["race"]
             continue
-        if e["allday"] or e["date"] > today:
-            continue            # без часов длительности у события на весь день нет — считать нечего
-        minutes = round((min(e["end"], now) - e["start"]).total_seconds() / 60)
-        if minutes < 10:
-            continue            # только началось
-        r, cap = rate.get(e["kind"], (FALLBACK_RATE, FALLBACK_CAP))
-        past.append({"kind": e["kind"], "start": e["start"], "end": e["end"], "min": minutes, "kcal": round(min(r * minutes, cap)),
-                     "km": None, "hr": None, "event": e["title"], "race": e["race"], "calendar": True})
-    return sorted(ws + past, key=lambda w: w["start"]), ahead, rate
+    measured = {(str(w["start"].date()), training.group(w["kind"])) for w in ws}
+    for r in training.additional(db, first, today, measured):
+        day = dt.date.fromisoformat(r["day"])
+        ws.append({"kind": r["kind"], "start": dt.datetime.combine(day, dt.time.min, H.tz()),
+                   "manual": True, "min": r["minutes"], "kcal": None, "km": None, "hr": None})
+    return sorted(ws, key=lambda w: w["start"]), ahead
 
 
 def summary(db=None, now=None):
     db = db or H.connect()
     now = now or dt.datetime.now(H.tz())
     today = now.date()
-    ss, ahead, _ = sessions(db, now)
+    ss, ahead = sessions(db, now)
     acute_from = today - dt.timedelta(days=ACUTE_DAYS - 1)
     chronic_from = acute_from - dt.timedelta(days=ACUTE_DAYS * CHRONIC_WEEKS)
     acute = [s for s in ss if s["start"].date() >= acute_from]
     chronic = [s for s in ss if chronic_from <= s["start"].date() < acute_from]
     a_kcal = sum(s["kcal"] or 0 for s in acute)
     c_week = sum(s["kcal"] or 0 for s in chronic) / CHRONIC_WEEKS
-    ratio = round(a_kcal / c_week, 2) if c_week else None
-    trained = {s["start"].date() for s in ss}
-    rest = next((today - dt.timedelta(days=i) for i in range(1, ACUTE_DAYS * CHRONIC_WEEKS) if today - dt.timedelta(days=i) not in trained), None)
-    return {"now": now, "acute": {"kcal": a_kcal, "n": len(acute), "min": sum(s["min"] for s in acute)},
+    partial = any(s["kcal"] is None for s in acute + chronic)
+    ratio = round(a_kcal / c_week, 2) if c_week and a_kcal and not partial else None
+    return {"now": now, "acute": {"kcal": a_kcal, "n": len(acute), "min": sum(s["min"] or 0 for s in acute)},
             "chronicWeek": {"kcal": round(c_week), "n": round(len(chronic) / CHRONIC_WEEKS, 1),
-                            "min": round(sum(s["min"] for s in chronic) / CHRONIC_WEEKS)},
-            "ratio": ratio, "lastRest": rest, "recent": [s for s in ss if s["start"].date() >= today - dt.timedelta(days=2)],
+                            "min": round(sum(s["min"] or 0 for s in chronic) / CHRONIC_WEEKS)},
+            "ratio": ratio, "partial": partial, "recent": [s for s in ss if s["start"].date() >= today - dt.timedelta(days=2)],
             "ahead": ahead}
 
 
@@ -229,17 +217,17 @@ def race_weather(e):
 # ---------------------------------------------------------------- текст
 def fmt_session(s):
     name = H.WORKOUT_RU.get(s["kind"], s["kind"])
+    if s.get("manual"):
+        return name + (f" {s['min']} мин" if s["min"] else "") + " (вручную, ккал неизвестны)"
     bits = [f"{s['start']:%H:%M} {name} {s['min']} мин"]
     if s["km"]:
         bits.append(f"{s['km']} км")
     if s["hr"]:
         bits.append(f"пульс {s['hr']}")
-    bits.append(f"≈{s['kcal']} ккал (оценка)" if s.get("calendar") else (f"{s['kcal']} ккал" if s["kcal"] else "ккал нет"))
+    bits.append(f"{s['kcal']} ккал" if s["kcal"] else "ккал нет")
     line = " ".join(bits)
     if s.get("event"):
         line = (("СТАРТ «" if s.get("race") else "«") + s["event"] + "»: " + line)
-    if s.get("calendar"):
-        line += " — есть только в календаре, часы не записали"
     return line
 
 
@@ -252,9 +240,9 @@ def digest(db=None, weather=True):
              f"обычная неделя (среднее четырёх предыдущих): {c['kcal']} ккал, {str(c['n']).replace('.', ',').removesuffix(',0')} тренировок, {H.hm(c['min'])}"]
     if d["ratio"] is not None:
         lines.append(f"- отношение {d['ratio']:.2f}".replace(".", ",") + f" — {verdict(d['ratio'])}")
-    if d["lastRest"]:
-        ago = (today - d["lastRest"]).days
-        lines.append(f"- последний день без тренировок: {d['lastRest']:%d.%m}" + (" (вчера)" if ago == 1 else f" ({ago} дн. назад)"))
+    lines.append("- Только зарегистрированные тренировки. Дни без записей не доказывают отдых.")
+    if d["partial"]:
+        lines.append("- Суммы ккал и минут неполные, без замеров нагрузку не сравнивай.")
     by_day = {}
     for s in d["recent"]:
         by_day.setdefault(s["start"].date(), []).append(s)

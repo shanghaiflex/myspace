@@ -14,6 +14,20 @@ DATA="movies.json mixes.json lectures.json books.json mix_recs.json taste_recs.j
 reach() { ssh -o BatchMode=yes -o ConnectTimeout=6 "$HOST" true 2>/dev/null; }
 if ! reach; then echo "mini ($HOST) unreachable — committing + pushing only, NOT deploying"; NOMINI=1; fi
 
+# Scoped release from a shared checkout. No bulk staging, JSON pulls or remote deletion.
+if [ "$2" = "--only" ]; then
+  shift 2
+  [ "$#" -gt 0 ] || { echo "expected explicit paths"; exit 1; }
+  SCOPED=1
+  for f in "$@"; do
+    [ -f "$f" ] || { echo "missing file: $f"; exit 1; }
+  done
+  git --literal-pathspecs add -- "$@"
+  if ! git --literal-pathspecs diff --cached --quiet -- "$@"; then
+    git --literal-pathspecs commit -q -m "$MSG" -- "$@"
+  fi
+else
+  SCOPED=
 # 1. pull live site-edits for JSON files that are clean locally (not edited this session)
 if [ -z "$NOMINI" ]; then
   for f in $DATA; do
@@ -55,15 +69,22 @@ BUST
 git add -A
 if git diff --cached --quiet; then echo "nothing to commit"; else git commit -q -m "$MSG"; echo "committed: $MSG"; fi
 
+fi
+
 # 3. push to GitHub
-git push -q origin main && echo "pushed to github"
+git push -q origin main
+echo "pushed to github"
 
 # 4. deploy to the mini
 if [ -z "$NOMINI" ]; then
-  rsync -az --delete --exclude /generated_images/ --exclude .git --exclude audio --exclude .env --exclude .session_secret --exclude logs --exclude "health.db*" --exclude backups --exclude pantry.json --exclude dishes --exclude reads/img --exclude french/img --exclude data/calendar.ics --exclude data/calendar-deleted --exclude data/lamp-phase.json --exclude data/vacuum-day.json --exclude data/invest.json --exclude "data/avito-watch.json*" --exclude avito/watches --exclude "data/selfcheck.json*" --exclude data/me.md --exclude data/races --exclude "data/lkdr-*.json" --exclude "data/roborock-*.json" --exclude commons_cache --exclude "scripts/pantrylib/data/receipts.json" --exclude __pycache__ --exclude .DS_Store ./ "$HOST:movies/"
+  if [ "$SCOPED" ]; then
+    rsync -azR -- "$@" "$HOST:movies/"
+  else
+    rsync -az --delete --exclude /generated_images/ --exclude .git --exclude audio --exclude .env --exclude .session_secret --exclude logs --exclude "health.db*" --exclude backups --exclude pantry.json --exclude dishes --exclude reads/img --exclude french/img --exclude data/calendar.ics --exclude data/calendar-deleted --exclude data/lamp-phase.json --exclude data/vacuum-day.json --exclude data/invest.json --exclude "data/avito-watch.json*" --exclude avito/watches --exclude "data/selfcheck.json*" --exclude data/me.md --exclude data/races --exclude "data/lkdr-*.json" --exclude "data/roborock-*.json" --exclude commons_cache --exclude "scripts/pantrylib/data/receipts.json" --exclude __pycache__ --exclude .DS_Store ./ "$HOST:movies/"
+  fi
   # Профиль «обо мне» (context.py me) — вне репозитория, он публичный: источник — ~/.claude/me.md ноутбука.
   [ -f "$HOME/.claude/me.md" ] && rsync -az "$HOME/.claude/me.md" "$HOST:movies/data/me.md" 2>/dev/null || true
-  [ -d audio ] && rsync -az --exclude '*.part' audio/ "$HOST:movies/audio/" 2>/dev/null || true
+  [ -z "$SCOPED" ] && [ -d audio ] && rsync -az --exclude '*.part' audio/ "$HOST:movies/audio/" 2>/dev/null || true
   ssh "$HOST" 'launchctl kickstart -k gui/$(id -u)/cc.bodywithoutorgans.serve >/dev/null 2>&1; sleep 1; curl -s -o /dev/null -w "mini origin: %{http_code}\n" http://127.0.0.1:8787/login'
   echo "deployed to $HOST"
 fi

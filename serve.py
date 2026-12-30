@@ -61,6 +61,7 @@ Auth: if MOVIES_PASSWORD is set (env or .env file next to this script) every pag
 requires a login; the session is a signed cookie valid for 90 days. Without a password the server
 is open, which is fine for localhost.
 """
+import datetime as dt
 import hashlib, hmac, json, os, secrets, sys, threading, time, urllib.parse
 from http.cookies import SimpleCookie
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -72,6 +73,9 @@ import mixes as X  # noqa: E402
 import lectures as L  # noqa: E402
 import books as B  # noqa: E402
 import weather as W  # noqa: E402
+from contextlib import closing
+import reading
+import training
 import health as H  # noqa: E402
 import mix_recs as R  # noqa: E402
 import taste_recs as T  # noqa: E402
@@ -361,6 +365,20 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(200, {"ok": True})
         if not self.require_login():
             return
+        if route in ("/api/training", "/api/reading"):
+            args = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            try:
+                if route == "/api/reading":
+                    with closing(reading.connect()) as db:
+                        result = reading.summary(db, args.get("id", [None])[0])
+                else:
+                    with closing(H.connect()) as db:
+                        result = training.journal(db, args.get("day", [None])[0])
+            except (TypeError, ValueError, OverflowError):
+                return self.send_json(400, {"error": "Проверьте дату или номер материала"})
+            except Exception:
+                return self.send_json(503, {"error": "Журнал временно недоступен"})
+            return self.send_json(200, result)
         if route == "/api/year/2026":
             try:
                 with open(os.path.expanduser("~/.bow/year-2026.json"), encoding="utf-8") as f:
@@ -676,6 +694,27 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(200, {"ok": True, **stats})
         if not self.require_login():
             return
+        if route in ("/api/training", "/api/reading"):
+            if self.headers.get_content_type() != "application/json":
+                return self.send_json(415, {"error": "Нужен JSON"})
+            try:
+                if int(self.headers.get("Content-Length", "0")) > 8192:
+                    return self.send_json(413, {"error": "Слишком длинная запись"})
+                data = self.read_json()
+                if not isinstance(data, dict):
+                    raise ValueError()
+                if route == "/api/reading":
+                    with closing(reading.connect()) as db:
+                        result = reading.update(db, data)
+                else:
+                    with closing(H.connect()) as db:
+                        training.update(db, data, dt.datetime.now(H.tz()).date())
+                    result = {"ok": True}
+            except (ValueError, TypeError, OverflowError):
+                return self.send_json(400, {"error": "Проверьте данные записи"})
+            except Exception:
+                return self.send_json(503, {"error": "Не удалось записать. Повторите позже"})
+            return self.send_json(200, result)
         if route == "/api/mix-recs/refresh":
             return self.send_json(200, {"status": self.start_recs_job()})
         if route == "/api/reads/refresh":

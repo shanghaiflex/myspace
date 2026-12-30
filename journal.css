@@ -1,0 +1,38 @@
+.journal { grid-column: 1/-1; min-width: 0; max-width: 100%; padding: 22px 0; border-top: 1px solid var(--line);
+  overflow-wrap: anywhere; color: var(--text); font: 500 16px/1.5 var(--sans); }
+.journal[hidden], .has-reading .shelf :is(.item.art,.item.frq,.item.fr-material) { display:none; }
+.journal .jrow { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 10px; }
+.journal .jrow + .jrow, .journal form, .journal p, .journal h2 { margin: 14px 0 0; }
+.journal :is(p,h2) + .jrow { margin-top: 15px; }
+.journal h2 { max-width: 39em; font: 600 clamp(20px, 2vw, 25px)/1.32 var(--sans); letter-spacing: -.025em; }
+.journal strong { font-weight: 650; color: var(--accent); }
+.journal .passage { max-width: 60ch; font: 500 clamp(18px, 1.65vw, 21px)/1.55 var(--sans); letter-spacing: -.01em; }
+.journal .meaning { border-left: 2px solid var(--accent); padding-left: 14px; max-width: 65ch; color: var(--text-2); }
+.journal .muted, .journal label, .journal a { font: 500 14px/1.5 var(--sans); color: var(--text-2); }
+.journal .jrow a { margin-left:auto; }
+.journal .jrow a:hover, .journal button.plain:hover { text-decoration: underline; }
+.journal :is(button, input, select) { appearance: auto; width: auto; max-width: 100%; min-width: 0;
+  background: var(--surface); color: var(--text); padding: 8px 13px; border: 1px solid var(--line);
+  border-radius: 9px; font: 550 14px/1.4 var(--sans); min-height: 39px; }
+.journal button { border-radius: 30px; }
+.journal button:hover { border-color: var(--accent); }
+.journal button.picked { color: var(--accent-text); background: var(--accent); border-color: var(--accent); }
+.journal button.plain { border: 0; background: none; color: var(--accent); padding-inline: 3px; }
+.journal .jrow.jfoot { margin-top: 8px; gap: 2px 14px; }
+.journal .jfoot button { color: var(--text-3); font-size: 13px; }
+.journal input[name=minutes] { width: 7.6em; }
+.journal input[name=tip] { flex: 1 1 18em; }
+.journal input[type=checkbox] { vertical-align: middle; min-height: auto; }
+.journal :is(input, select) { font-size: 16px; }
+.journal form { border-left: 2px solid var(--pencil); padding: 0 0 0 16px; }
+.journal label { display: inline-block; }
+.journal select { text-overflow: ellipsis; }
+.journal#reading { padding-bottom: 15px; }
+.journal#training { padding-block: 16px; }
+.journal#training .jrow { gap: 7px; }
+@media (max-width: 620px) {
+  .journal .jrow { gap: 6px 9px; }
+  .journal button { min-height: 42px; padding-inline: 11px; }
+  .journal .jrow a { margin-left: 0; }
+  .journal#training .jrow > strong:first-child { font-size: 14px; }
+}

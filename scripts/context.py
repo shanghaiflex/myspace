@@ -153,10 +153,18 @@ def cross(kind):
         if dropped:
             out.append("Книги, которые бросил: " + "; ".join(_book(b) for b in dropped))
     if kind != "lecture":
-        done = [l for l in L.load()["lectures"] if l.get("status") in ("listened", "listening")]
+        done = [l for l in L.load()["lectures"] if l.get("status") == "listened" or in_progress(l)]
         if done:
             out.append(f"Лекции, которые я дослушал или слушаю ({len(done)}): " + "; ".join(l["title"] for l in done))
     return out if len(out) > 1 else []
+
+
+def in_progress(lecture):
+    if lecture.get("status") == "listening":
+        return True
+    pos = lecture.get("position") or 0
+    return (lecture.get("status") == "queued" and pos > 0
+            and (not lecture.get("duration") or pos < lecture["duration"]))
 
 
 def now():
@@ -164,7 +172,12 @@ def now():
     под которую собрана серия лекций, важнее для совета, чем двадцатая строка списка прочитанного."""
     import movies as M, books as B, lectures as L, mixes as X
     out = []
-    reading = [b for b in B.load() if b.get("status") == "reading"]
+    books = B.load()
+    owned = sorted((b for b in books if b.get("status") == "to-read" and "куплено" in (b.get("tags") or [])),
+                   key=lambda b: b.get("addedAt") or "", reverse=True)
+    if owned:
+        out.append("Куплено, в очереди на чтение: " + "; ".join(_book(b) for b in owned[:5]))
+    reading = [b for b in books if b.get("status") == "reading"]
     if reading:
         out.append("Читаю: " + "; ".join(_book(b) for b in reading))
     watching = [m for m in M.load() if m.get("status") == "watching"]
@@ -172,14 +185,14 @@ def now():
         out.append("Смотрю: " + "; ".join(f"{m['title']} ({m.get('year') or '?'})" for m in watching))
     lec = L.load()
     series = lec.get("series") or {}
-    listening = [l for l in lec["lectures"] if l.get("status") == "listening"]
-    listening.sort(key=lambda l: l.get("touchedAt") or "", reverse=True)
+    listening = [l for l in lec["lectures"] if in_progress(l)]
+    listening.sort(key=lambda l: l.get("touchedAt") or 0, reverse=True)
     if listening:
         out.append("Слушаю лекции: " + "; ".join(
             f"{l['title']} ({round((l.get('position') or 0) / max(l.get('duration') or 1, 1) * 100)}%)" for l in listening[:4]))
     reserve = [series.get(s) for s in lec.get("reserve") or [] if series.get(s)]
     if reserve:
-        out.append("Серия лекций к тому, что читаю: " + "; ".join(reserve))
+        out.append("Серии лекций в запасе: " + "; ".join(reserve))
     week_ago = (dt.datetime.now() - dt.timedelta(days=7)).timestamp()
     played = sorted([m for m in X.load() if (m.get("playedAt") or 0) >= week_ago], key=lambda m: -m["playedAt"])
     if played:

@@ -34,7 +34,7 @@ UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/
 VERDICTS = ("saved", "dismissed", "read")
 HISTORY_MAX = 300
 # Совет живёт неделю, а не сутки (20.09.2026, как у taste_recs.py): новое досыпается на место
-# отвеченных и просроченных, просроченное — «не увидел», а не отказ. Статьи из лент не повторяются
+# отвеченных и просроченных, просроченное — «без ответа», а не отказ. Статьи из лент не повторяются
 # и без кулдауна: в кэш кандидатов то, что уже было в истории, не возвращается.
 ITEM_DAYS = 7
 ANSWERED = ("saved", "dismissed", "read")
@@ -301,7 +301,12 @@ def taste():
     """Вкус по всем четырём каталогам сразу — ради этого всё и затевалось. Живёт в context.py (29.09.2026),
     вместе с тем, что сейчас в работе: его видят и французский, и советы по фильмам, книгам и лекциям."""
     import context as C
-    return C.taste() + C.now() + C.me(C.FAMILY)
+    import reading
+    out = C.taste() + C.now() + C.me("Учёба и интересы")
+    notes = reading.feedback()
+    if notes:
+        out += ["Отклик на отрывки. Тяжело — предложи более простой текст на эту тему. Пропуски нейтральны."] + notes
+    return out
 
 
 def age_days(when):
@@ -312,7 +317,7 @@ def age_days(when):
 
 
 def expire(db):
-    """Просроченные советы уезжают в историю как «не увидел»; возвращает живые."""
+    """Просроченные советы уезжают в историю как «без ответа»; возвращает живые."""
     live, gone = [], []
     for r in db["items"]:
         (live if age_days(r.get("suggestedAt")) < ITEM_DAYS else gone).append(r)
@@ -348,7 +353,7 @@ def digest():
         out.append("\n## Вердикты по прошлым советам-статьям\n(настоящих вердиктов ещё нет)")
     unseen = sum(1 for h in db["history"] if h.get("verdict") not in ANSWERED)
     if unseen:
-        out.append(f"\nЕщё {unseen} советов я не увидел (страница не открывалась) — это не отказ, а пропуск.")
+        out.append(f"\nЕщё {unseen} советов остались без ответа. Не делай вывода о моём интересе.")
 
     out.append("\n## Кандидаты: свежие статьи из лент. Выбирай ТОЛЬКО из них, по номеру.")
     for n, c in enumerate(db["cache"], 1):

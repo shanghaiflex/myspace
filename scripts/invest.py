@@ -20,6 +20,7 @@ import csv
 import datetime as dt
 import json
 import os
+import re
 import sys
 
 HOME = os.path.expanduser("~")
@@ -144,6 +145,33 @@ def account(kind, acc_id, forward, orders, rates, flows):
                    pnl=last[1] - first[1] - added, pnlPct=ret * 100 if first[1] else None,
                    keyrate=key[-1] if key else None, keyrateSeries=key)
     return out
+
+
+def with_profit(title, body, at):
+    """Дополняем только отчёт с проверяемым снимком того же счёта на момент сообщения."""
+    m = re.search(r"Счёт\s+([\d\s]+)\s*₽\s*\(.*?с начала", body)
+    if not m or "чистыми" in body.lower() or not title.startswith("Инвест"):
+        return body
+    kind = "real" if "(РЕАЛЬНЫЙ)" in title else "sandbox"
+    try:
+        state = _json(os.path.join(DIR, "data", f"state-{kind}.json"))
+        if not state:
+            return body
+        aid = state["account"]
+        when = at.astimezone(dt.timezone(dt.timedelta(hours=3))).replace(tzinfo=None)
+        rows = [r for r in _csv("forward.csv") if r["account"] == aid and ts(r["time"]) <= when]
+        if (not rows or when - ts(rows[-1]["time"]) >= dt.timedelta(minutes=2)
+                or round(float(rows[-1]["value"])) != int("".join(m[1].split()))):
+            return body
+        flows = _csv("flows.csv")
+        if not flows and kind == "real":
+            return body
+        a = account(kind, aid, rows, [], [], flows)
+        profit = round(a["pnl"])
+        amount = f"{profit:+,}".replace(",", " ").replace("-", "−") if profit else "0"
+        return f"Чистыми с начала {amount} ₽. {body}"
+    except (TypeError, KeyError, ValueError, OverflowError, csv.Error):
+        return body
 
 
 def summary():

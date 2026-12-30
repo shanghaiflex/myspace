@@ -113,3 +113,8 @@ the tunnel went live), set in the profile's `user.js`
 The user wants it on startup and the Home button ONLY — new tabs must stay Firefox's own new-tab page.
 Do not install a new-tab-override extension for this: «New Tab Homepage» was tried, made every new tab
 open the catalog, and is now disabled (`extensions/{66E978CD-…}.xpi.disabled`).
+
+Для выборочной выкладки из занятой рабочей копии есть `scripts/deploy.sh "message" --only файл1 файл2 …`.
+Перечисли все изменённые файлы и новые ресурсы. Этот режим делает коммит по именам, отправляет только
+перечисленные пути и приватный профиль, без удаления на mini. Перед выкладкой каталога сверь исходный
+хеш с mini. Для изменения общей темы, навигации и удаления файлов используй обычную полную выкладку.

@@ -60,6 +60,9 @@ CREATE TABLE IF NOT EXISTS samples (
   data TEXT NOT NULL, ingested_at TEXT NOT NULL, deleted_at TEXT);
 CREATE INDEX IF NOT EXISTS idx_samples_kind_start ON samples(type, kind, start);
 CREATE INDEX IF NOT EXISTS idx_samples_ingested ON samples(ingested_at);
+CREATE TABLE IF NOT EXISTS training (
+  day TEXT NOT NULL, kind TEXT NOT NULL, confirmed INTEGER NOT NULL,
+  minutes INTEGER, tip TEXT NOT NULL, separate INTEGER NOT NULL, PRIMARY KEY(day,kind));
 CREATE TABLE IF NOT EXISTS app (
   device TEXT PRIMARY KEY, profile_expires TEXT, seen TEXT);
 CREATE TABLE IF NOT EXISTS reviews (
@@ -451,10 +454,18 @@ def daily(db, days, today=None):
         # Only a day the phone did record counts: a day with nothing at all is an empty day, not a bare wrist.
         recorded = d["steps"] is not None or d["kcal"] is not None or d["workouts"]
         d["noWatch"] = bool(recorded) and d["sleep"] is None and d["hrv"] is None and (d["kcal"] or 0) < NO_WATCH_KCAL
+    import training
+    measured = {(d["date"], training.group(w["type"])) for d in out.values() for w in real_workouts(d)}
+    for r in training.additional(db, first, today, measured):
+        out[r["day"]]["workouts"].append({
+            "type": r["kind"], "ru": WORKOUT_RU[r["kind"]], "min": r["minutes"], "manual": True,
+            "start": None, "km": None, "kcal": None, "hr": None, "trivial": False})
     return list(out.values())[::-1]
 
 
 def workout_text(x):
+    if x.get("manual"):
+        return x["ru"] + (f" {x['min']} мин" if x["min"] else "") + " (отмечено вручную)"
     return (f"{x['ru']} {x['min']} мин" + (f" {x['km']} км" if x['km'] else "") + (f" ({x['where']})" if x.get("where") else "")
             + (f" {x['pace']}" if x.get("pace") else "") + (f" пульс {x['hr']}" if x['hr'] else "")
             + (f"/макс {x['maxHr']}" if x['hr'] and x.get("maxHr") else "") + (f" +{x['elev']} м" if x.get("elev") else "")
@@ -469,6 +480,16 @@ def real_workouts(d):
 
 NORM_DAYS = 28
 HRV_MIN_N = 4   # меньше замеров за день — HRV дня это шум, а не состояние
+
+
+def last_sports(db, end):
+    latest = {}
+    for d in daily(db, 90, end):
+        for w in real_workouts(d):
+            latest.setdefault(w["ru"], d["date"])
+    return "Последние подтверждения: " + ", ".join(
+        k + " — " + latest.get(k, "нет записи за 90 дней")
+        for k in ("плавание", "силовая", "бег", "велосипед", "теннис", "беговые лыжи"))
 
 
 def norms(db, today=None, days=NORM_DAYS):
@@ -594,7 +615,7 @@ def digest(db=None, days=7):
              f"Последние данные с телефона: {fmt_local(li)}" + (f" ({int((utcnow() - parse_ts(li)).total_seconds() // 60)} мин назад)" if li else "") + f", всего образцов в базе: {n_all}", ""]
     table = daily(db, days, now.date())
     lines.append("Дни (сон засчитан на утро пробуждения; шаги/ккал приблизительно, если часы и телефон считали одновременно).")
-    lines.append("Пометка «без часов» = часы в этот день не носились: сна, HRV и калорий там нет не потому, что что-то не так.")
+    lines.append("«Без часов» означает неполные данные. Отсутствие записи ничего не говорит об отдыхе.")
     lines.append("дата       сон    глуб/REM    отбой–подъём  RHR  HRV(n)   шаги   ккал  тренировки")
     for d in table:
         s = d["sleep"]
@@ -631,6 +652,7 @@ def digest(db=None, days=7):
         lines.append("Ночь, форма и вес:")
         lines.append(vt)
         lines.append("")
+    lines.append(last_sports(db, now.date()))
     gm = goal_mentions(db)
     if gm:
         bits = []

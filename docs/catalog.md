@@ -58,3 +58,6 @@ gives no ISBN/year, only title/author/cover). If all fail use `--manual --author
 ## Origin
 Imported once from the Obsidian vault (`~/Documents/Obsidian Vault/Movies/data`) via
 `scripts/import_obsidian.py`. This repo is now the source of truth; Obsidian is not synced.
+
+Для издания с известным объёмом у `scripts/books.py add --manual` есть `--pages N`.
+Повторяемый `--tag` добавляет метки. «куплено» отмечает наличие книги независимо от статуса чтения.

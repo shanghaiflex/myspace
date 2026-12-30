@@ -221,7 +221,7 @@ def cmd_search(args):
 def cmd_add(args):
     books = load()
     if args.manual:
-        r = {"title": args.query, "author": args.author, "year": args.year, "pages": None, "isbn": args.isbn, "coverUrl": args.cover, "description": None}
+        r = {"title": args.query, "author": args.author, "year": args.year, "pages": args.pages, "isbn": args.isbn, "coverUrl": args.cover, "description": None}
     else:
         res = lookup(args.query, args.author, args.isbn, 1)
         if not res:
@@ -233,7 +233,7 @@ def cmd_add(args):
     b = {"id": bid, "title": r["title"], "titleAlt": args.title_alt, "author": r["author"], "year": r["year"], "pages": r["pages"], "isbn": r["isbn"],
          "description": (r.get("description") or "")[:600] or None, "coverUrl": r["coverUrl"],
          "cover": fetch_cover(bid, r["coverUrl"]), "status": "to-read", "rating": None, "comment": None,
-         "addedAt": datetime.date.today().isoformat(), "finishedAt": None, "tags": []}
+         "addedAt": datetime.date.today().isoformat(), "finishedAt": None, "tags": args.tag}
     apply(b, args)
     books.append(b)
     save(books)
@@ -322,6 +322,7 @@ def main():
         sp.add_argument("--title-alt", dest="title_alt", help="title in the other language (RU for a foreign book, original for a Russian one)")
     a = sub.add_parser("add"); a.add_argument("query"); a.add_argument("--author"); a.add_argument("--isbn")
     a.add_argument("--manual", action="store_true", help="don't look up, use the given fields"); a.add_argument("--year", type=int); a.add_argument("--cover", help="cover image URL")
+    a.add_argument("--pages", type=int); a.add_argument("--tag", action="append", default=[])
     common(a); a.set_defaults(fn=cmd_add)
     st = sub.add_parser("set"); st.add_argument("query"); common(st); st.set_defaults(fn=cmd_set)
     r = sub.add_parser("remove"); r.add_argument("query"); r.set_defaults(fn=cmd_remove)

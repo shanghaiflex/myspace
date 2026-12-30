@@ -12,8 +12,13 @@ MODEL=$(python3 "$ROOT/scripts/codex_ask.py" --resolve-model "${READS_MODEL:-}")
 WORK="${READS_WORKDIR:-$HOME/.reads}"; mkdir -p "$WORK"
 STAMP=$(date '+%F %T')
 
+weekly() {
+  python3 scripts/reading.py prepare 2>"$WORK/weekly.err" ||
+    echo "$STAMP тема недели не обновилась, см. $WORK/weekly.err"
+}
+
 if [ "${1:-}" != "--force" ]; then
-  python3 scripts/reads.py due > "$WORK/due.txt" || { echo "$STAMP пропускаю: $(cat "$WORK/due.txt")"; exit 0; }
+  python3 scripts/reads.py due > "$WORK/due.txt" || { echo "$STAMP пропускаю: $(cat "$WORK/due.txt")"; weekly; exit 0; }
 fi
 command -v codex >/dev/null || { echo "codex not installed; see docs/ai.md"; exit 1; }
 
@@ -30,3 +35,4 @@ fi
 cd "$ROOT"
 echo "$STAMP статьи ($MODEL):"
 python3 scripts/reads.py apply --file "$WORK/answer.json" --model "$MODEL"
+weekly

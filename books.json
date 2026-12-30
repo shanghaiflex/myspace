@@ -896,6 +896,26 @@
     "titleAlt": null
   },
   {
+    "id": "9785171587062",
+    "title": "Интеллект и дух",
+    "titleAlt": "Intelligence and Spirit",
+    "author": "Реза Негарестани",
+    "year": 2026,
+    "pages": 576,
+    "isbn": "9785171587062",
+    "description": null,
+    "coverUrl": "https://cdn.ast.ru/v2/ASE000000000875321/COVER/cover1__w600.jpg",
+    "cover": "covers/9785171587062.jpg",
+    "status": "to-read",
+    "rating": null,
+    "comment": "Купил русское издание. Лёд, серия «Слово современной философии».",
+    "addedAt": "2026-12-30",
+    "finishedAt": null,
+    "tags": [
+      "куплено"
+    ]
+  },
+  {
     "id": "исповедь-блаженный-августин",
     "title": "Исповедь",
     "author": "Блаженный Августин",
@@ -1720,6 +1740,27 @@
     "addedAt": "2026-09-15",
     "finishedAt": "2026-09-15",
     "tags": []
+  },
+  {
+    "id": "петрополь-005-редакция-журнала-петрополь",
+    "title": "Петрополь № 005",
+    "titleAlt": null,
+    "author": "Редакция журнала «Петрополь»",
+    "year": null,
+    "pages": 104,
+    "isbn": null,
+    "description": null,
+    "coverUrl": "https://friendfunction.ru/upload/iblock/5df/itpf3k8u5t7yue8y9klt1hrq133du3gs/zhurnal_petropol_5_puteshestvie_k_afrikanskim_beregam.jpg",
+    "cover": "covers/петрополь-005-редакция-журнала-петрополь.jpg",
+    "status": "to-read",
+    "rating": null,
+    "comment": "Купил журнал. Пятый выпуск — «Путешествие к африканским берегам».",
+    "addedAt": "2026-12-30",
+    "finishedAt": null,
+    "tags": [
+      "куплено",
+      "журнал"
+    ]
   },
   {
     "id": "печальные-тропики-к-леви-строс",

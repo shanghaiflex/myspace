@@ -143,9 +143,9 @@ function accountCard(a) {
   return `<div class="card half">${head}
     <div class="hero">
       <div><b>${money(a.value)}</b>стоимость</div>
-      <div><b class="${cls(a.pnl)}">${signed(a.pnl)}</b>с ${esc(ddmm(a.start.at))} · ${pct(a.pnlPct)}${a.added ? ` · внесено ${signed(a.added)}` : ''}</div>
+      <div><b class="${cls(a.pnl)}">${signed(a.pnl)}</b>чистыми с ${esc(ddmm(a.start.at))} · ${pct(a.pnlPct)}${a.added ? ` · внесено ${signed(a.added)}` : ''}</div>
       ${vsKey != null ? `<div><b class="${cls(vsKey)}">${signed(vsKey)}</b>к ключевой ставке</div>` : ''}
-    </div>${spark(a)}${last}</div>`;
+    </div><div class="dim">Изменение стоимости с учётом открытых позиций, без пополнений и выводов. Комиссии и налоги учтены по мере списания.</div>${spark(a)}${last}</div>`;
 }
 
 function positionsCard(a) {
@@ -208,7 +208,7 @@ function ordersCard() {
 function render() {
   const real = D.accounts.find(a => a.kind === 'real');
   document.getElementById('sub').textContent = `ключевая ${D.keyrate != null ? (D.keyrate * 100).toFixed(2).replace('.', ',').replace(/,00$/, '') + '%' : '—'}`
-    + (real && real.value != null ? ` · реальный счёт ${money(real.value)}` : '');
+    + (real && real.value != null ? ` · реальный счёт ${money(real.value)} · чистыми с начала ${signed(real.pnl)}` : '');
   const order = ['real', 'sandbox'].map(k => D.accounts.find(a => a.kind === k)).filter(Boolean);
   document.getElementById('grid').innerHTML = statusCard() + order.map(accountCard).join('') + activityCard() + order.map(positionsCard).join('') + planCard() + ordersCard();
 }

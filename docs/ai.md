@@ -61,3 +61,6 @@ result files; see `docs/invest.md`.
 Official references: [non-interactive Codex](https://learn.chatgpt.com/docs/non-interactive-mode),
 [CLI options](https://learn.chatgpt.com/docs/cli/reference), and
 [model availability](https://learn.chatgpt.com/docs/models).
+
+Weekly reading runs inside the existing reads job, using READS_MODEL and reads/WEEK.md.
+Only source sentence indices, translations, questions and French exercises are accepted.
