@@ -4,40 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Читать</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📄</text></svg>">
+<link rel="icon" type="image/svg+xml" href="assets/cell.svg">
 <style>
-  :root {
-    color-scheme: light dark;
-    --bg: #fafafa; --surface: #ffffff; --surface-2: #f2f2f4;
-    --text: #1d1d1f; --text-2: #6e6e73; --text-3: #a1a1a6;
-    --line: rgba(0,0,0,.08); --accent: #0071e3; --star: #f5a623;
-    --shadow: 0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
-    --shadow-lg: 0 2px 8px rgba(0,0,0,.08), 0 24px 64px rgba(0,0,0,.18);
-    --glass: rgba(250,250,250,.78); --radius: 12px;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #000; --surface: #1c1c1e; --surface-2: #2c2c2e;
-      --text: #f5f5f7; --text-2: #a1a1a6; --text-3: #6e6e73;
-      --line: rgba(255,255,255,.1); --accent: #2997ff;
-      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.4);
-      --shadow-lg: 0 2px 8px rgba(0,0,0,.5), 0 24px 64px rgba(0,0,0,.6);
-      --glass: rgba(0,0,0,.72);
-    }
-  }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Inter, system-ui, sans-serif;
-    background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 15px; line-height: 1.45; letter-spacing: -0.01em; }
+  body { background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 15px; line-height: 1.45; letter-spacing: -0.01em; }
   button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
   button { cursor: pointer; }
   a { color: inherit; text-decoration: none; }
 
-  .bar { position: sticky; top: 0; z-index: 20; background: var(--glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--line); }
-  .bar-inner { max-width: 1280px; margin: 0 auto; padding: 14px 32px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-  .nav { display: flex; gap: 18px; font-size: 17px; letter-spacing: -0.02em; margin-right: 4px; }
-  .nav a { color: var(--text-3); font-weight: 600; }
-  .nav a.on { color: var(--text); }
   .segmented { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; gap: 2px; }
   .segmented button { border: 0; background: transparent; border-radius: 8px; padding: 6px 14px; font-size: 13px; font-weight: 500; color: var(--text-2); white-space: nowrap; transition: background .18s ease, color .18s ease; }
   .segmented button .n { color: var(--text-3); margin-left: 5px; font-variant-numeric: tabular-nums; }
@@ -113,7 +88,6 @@
   .hint { margin-top: 56px; text-align: center; color: var(--text-3); font-size: 12.5px; }
   .hint code { font-family: ui-monospace, SF Mono, Menlo, monospace; }
   @media (max-width: 680px) {
-    .bar-inner { padding: 12px 16px; gap: 10px; } .nav { font-size: 15px; gap: 14px; }
     .wrap { padding: 24px 16px 60px; } .grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 20px 12px; } .head h1 { font-size: 28px; }
     .scrim { padding: 0; align-items: end; } .sheet { grid-template-columns: 1fr; border-radius: 22px 22px 0 0; max-height: 92vh; overflow: auto; display: block; }
     .sheet .left { height: 40vh; } .sheet .right { padding: 22px 20px 36px; overflow: visible; }
@@ -142,13 +116,6 @@
   .rec .acts button { flex: 1; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 13px; cursor: pointer; }
   .rec .acts .take { background: var(--accent); border-color: transparent; color: #fff; }
   @media (max-width: 560px) { .recgrid { grid-template-columns: 1fr; } }
-/* Phone: the nav wraps onto a second row instead of pushing the page sideways (the sticky bar ended at «Еда»
-   and the whole page scrolled horizontally in the BoW app). */
-@media (max-width: 760px) {
-  html, body { overflow-x: hidden; }
-  .bar-inner { flex-wrap: wrap; }
-  .nav { flex-wrap: wrap; gap: 6px 14px; font-size: 15px; }
-}
 </style>
 <style>
   .sec { margin: 0 0 44px; }
@@ -191,12 +158,15 @@
   .done li { font-size: 13.5px; color: var(--text-2); margin: 6px 0; }
   .done a { color: var(--text-2); }
 </style>
-<link rel="stylesheet" href="theme.css?v=91d6e29a">
-<script src="app.js"></script>
+<link rel="stylesheet" href="theme.css?v=bff1a209">
+<script src="app.js?v=597e653d"></script>
 </head>
-<body>
+<body data-page="reads">
 <header class="bar"><div class="bar-inner">
-  <nav class="nav"><a href="index.html">Главная</a><a href="films.html">Фильмы</a><a href="books.html">Книги</a><a href="mixes.html">Миксы</a><a href="lectures.html">Лекции</a><a href="health.html">Well-being</a><a href="pantry.html">Еда</a><a href="spend.html">Траты</a><a href="invest.html">Инвест</a><a href="reads.html" class="on">Читать</a><a href="french.html">Французский</a><a href="home.html">Дом</a></nav>
+  <nav class="nav" aria-label="Разделы сайта">
+    <a class="brand" href="index.html">Body Without Organs</a>
+    <div id="sections"><a href="index.html">Главная</a><a href="films.html">Фильмы</a><a href="books.html">Книги</a><a href="mixes.html">Миксы</a><a href="lectures.html">Лекции</a><a href="health.html">Well-being</a><a href="pantry.html">Еда</a><a href="spend.html">Траты</a><a href="invest.html">Инвест</a><a href="reads.html" class="on" aria-current="page">Читать</a><a href="french.html">Французский</a><a href="home.html">Дом</a></div>
+  </nav>
 </div></header>
 
 <main class="wrap">

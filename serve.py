@@ -175,21 +175,28 @@ def token_ok(tok):
         return False
 
 
-LOGIN_HTML = """<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Вход</title><style>
-:root{color-scheme:light dark;--bg:#fafafa;--surface:#fff;--text:#1d1d1f;--text-2:#6e6e73;--line:rgba(0,0,0,.08);--accent:#0071e3}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--surface:#1c1c1e;--text:#f5f5f7;--text-2:#a1a1a6;--line:rgba(255,255,255,.1);--accent:#2997ff}}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--text);
-font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
-form{width:min(360px,90vw);background:var(--surface);border-radius:22px;padding:32px;box-shadow:0 2px 8px rgba(0,0,0,.08),0 24px 64px rgba(0,0,0,.18)}
-h1{margin:0 0 4px;font-size:24px;letter-spacing:-.03em}p{margin:0 0 20px;color:var(--text-2);font-size:14px}
-input{width:100%;font:inherit;color:inherit;border:1px solid var(--line);background:transparent;border-radius:12px;padding:11px 14px;font-size:16px;outline:0}
-input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent);border-color:transparent}
-button{width:100%;margin-top:14px;font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px;background:var(--text);color:var(--bg);cursor:pointer}
-.err{color:#ff3b30;font-size:13px;margin:10px 0 0;min-height:1em}
-</style></head><body><form method="post" action="/login"><h1>Фильмы и миксы</h1><p>Введи пароль, чтобы войти</p>
-<input type="password" name="password" placeholder="Пароль" autofocus autocomplete="current-password"><input type="hidden" name="next" value="{next}">
-<div class="err">{error}</div><button>Войти</button></form></body></html>"""
+# Only the visual assets used by /login are public. Keep page, data and API routes private.
+LOGIN_ASSETS = {"/theme.css", "/assets/mitosis.webp", "/assets/cell.svg", "/assets/source-serif-4.woff2"}
+with open(os.path.join(ROOT, "theme.css"), "rb") as css:
+    THEME_VERSION = hashlib.md5(css.read()).hexdigest()[:8]  # same cache key as scripts/deploy.sh
+
+LOGIN_HTML = """<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вход · Body Without Organs</title>
+<link rel="icon" type="image/svg+xml" href="/assets/cell.svg">
+<link rel="stylesheet" href="/theme.css?v={theme}">
+</head><body class="login">
+<form method="post" action="/login">
+  <div class="mitosis" aria-hidden="true"></div>
+  <h1>Body Without Organs</h1>
+  <label for="password">Пароль</label>
+  <input id="password" type="password" name="password" autofocus required autocomplete="current-password">
+  <input type="hidden" name="next" value="{next}">
+  <div class="err" role="alert">{error}</div>
+  <button>Войти</button>
+</form>
+</body></html>""".replace("{theme}", THEME_VERSION)
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -315,6 +322,8 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         route = self.path.split("?")[0]
+        if route in LOGIN_ASSETS:
+            return super().do_GET()
         if route == "/login":
             if self.logged_in():
                 self.send_response(302); self.send_header("Location", "/"); self.end_headers(); return
@@ -502,7 +511,7 @@ class Handler(SimpleHTTPRequestHandler):
         return super().do_GET()
 
     def do_HEAD(self):
-        if self.require_login():
+        if self.path.split("?", 1)[0] in LOGIN_ASSETS or self.require_login():
             super().do_HEAD()
 
     def send_range_file(self, path):

@@ -4,40 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Лекции</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+<link rel="icon" type="image/svg+xml" href="assets/cell.svg">
 <style>
-  :root {
-    color-scheme: light dark;
-    --bg: #fafafa; --surface: #ffffff; --surface-2: #f2f2f4;
-    --text: #1d1d1f; --text-2: #6e6e73; --text-3: #a1a1a6;
-    --line: rgba(0,0,0,.08); --accent: #0071e3; --ok: #34c759;
-    --shadow: 0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
-    --shadow-lg: 0 2px 8px rgba(0,0,0,.08), 0 24px 64px rgba(0,0,0,.18);
-    --glass: rgba(250,250,250,.78); --radius: 14px;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #000; --surface: #1c1c1e; --surface-2: #2c2c2e;
-      --text: #f5f5f7; --text-2: #a1a1a6; --text-3: #6e6e73;
-      --line: rgba(255,255,255,.1); --accent: #2997ff; --ok: #30d158;
-      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.4);
-      --shadow-lg: 0 2px 8px rgba(0,0,0,.5), 0 24px 64px rgba(0,0,0,.6);
-      --glass: rgba(0,0,0,.72);
-    }
-  }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Inter, system-ui, sans-serif;
-    background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 15px; line-height: 1.45; letter-spacing: -0.01em; }
+  body { background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 15px; line-height: 1.45; letter-spacing: -0.01em; }
   button, input, select { font: inherit; color: inherit; letter-spacing: inherit; }
   button { cursor: pointer; }
   a { color: inherit; text-decoration: none; }
 
-  .bar { position: sticky; top: 0; z-index: 20; background: var(--glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--line); }
-  .bar-inner { max-width: 1280px; margin: 0 auto; padding: 14px 32px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-  .nav { display: flex; gap: 18px; font-size: 17px; letter-spacing: -0.02em; }
-  .nav a { color: var(--text-3); font-weight: 600; }
-  .nav a.on { color: var(--text); }
   .spacer { flex: 1; }
   .search { position: relative; min-width: 240px; }
   .search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--text-3); pointer-events: none; }
@@ -60,7 +35,7 @@
   .chip.queued { background: color-mix(in srgb, #ff9f0a 18%, transparent); color: #ff9f0a; }
   .chip.listened { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
   .chip.audio { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
-  .hero h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; margin: 4px 0 0; overflow-wrap: anywhere; }
+  .hero #heroTitle { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; margin: 4px 0 0; overflow-wrap: anywhere; }
   .hero .meta { font-size: 13px; color: var(--text-3); font-variant-numeric: tabular-nums; }
   .track { margin-top: 18px; }
   .bar-wrap { position: relative; height: 24px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
@@ -140,50 +115,44 @@
   .toast.on { opacity: 1; transform: translate(-50%, 0); }
 
   @media (max-width: 760px) {
-    .bar-inner { padding: 12px 16px; gap: 10px; }
-    .nav { font-size: 15px; gap: 14px; }
     .search { min-width: 0; flex: 1 1 100%; }
     .wrap { padding: 16px 16px 90px; }
     .hero { grid-template-columns: 1fr; border-radius: 20px; }
     .hero .art { padding: 16px 16px 0; }
     .hero .info { padding: 18px 18px 22px; }
-    .hero h1 { font-size: 21px; }
+    .hero #heroTitle { font-size: 21px; }
     .btn.play { width: 64px; height: 64px; }
     .grid { grid-template-columns: 1fr 1fr; gap: 16px 12px; }
     .card .t { font-size: 13px; }
     .toolbar { gap: 10px; }
     .segmented { overflow-x: auto; max-width: 100%; }
   }
-/* Phone: the nav wraps onto a second row instead of pushing the page sideways (the sticky bar ended at «Еда»
-   and the whole page scrolled horizontally in the BoW app). */
-@media (max-width: 760px) {
-  html, body { overflow-x: hidden; }
-  .bar-inner { flex-wrap: wrap; }
-  .nav { flex-wrap: wrap; gap: 6px 14px; font-size: 15px; }
-}
 </style>
-<link rel="stylesheet" href="theme.css?v=91d6e29a">
-<script src="app.js"></script>
+<link rel="stylesheet" href="theme.css?v=bff1a209">
+<script src="app.js?v=597e653d"></script>
 </head>
-<body>
+<body data-page="lectures">
 
 <header class="bar">
   <div class="bar-inner">
-    <nav class="nav"><a href="index.html">Главная</a><a href="films.html">Фильмы</a><a href="books.html">Книги</a><a href="mixes.html">Миксы</a><a href="lectures.html" class="on">Лекции</a><a href="health.html">Well-being</a><a href="pantry.html">Еда</a><a href="spend.html">Траты</a><a href="invest.html">Инвест</a><a href="reads.html">Читать</a><a href="french.html">Французский</a><a href="home.html">Дом</a></nav>
-    <div class="spacer"></div>
+  <nav class="nav" aria-label="Разделы сайта">
+    <a class="brand" href="index.html">Body Without Organs</a>
+    <div id="sections"><a href="index.html">Главная</a><a href="films.html">Фильмы</a><a href="books.html">Книги</a><a href="mixes.html">Миксы</a><a href="lectures.html" class="on" aria-current="page">Лекции</a><a href="health.html">Well-being</a><a href="pantry.html">Еда</a><a href="spend.html">Траты</a><a href="invest.html">Инвест</a><a href="reads.html">Читать</a><a href="french.html">Французский</a><a href="home.html">Дом</a></div>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <div class="head"><h1>Лекции</h1>
     <label class="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Поиск по лекциям" autocomplete="off">
     </label>
   </div>
-</header>
-
-<main class="wrap">
   <section class="hero" id="hero">
-    <div class="art"><div class="cover" id="heroCover">🎓</div></div>
+    <div class="art"><div class="cover" id="heroCover"></div></div>
     <div class="info">
       <div class="eyebrow" id="heroEyebrow">Лекция</div>
-      <h1 id="heroTitle">Выбери лекцию</h1>
+      <h2 id="heroTitle">Выбери лекцию</h2>
       <div class="meta" id="heroMeta">Рекомендации ниже подобраны по тому, что ты уже слушал</div>
       <div class="track">
         <div class="bar-wrap" id="barWrap"><div class="rail"><div class="fill" id="fill"></div></div><div class="knob" id="knob"></div></div>

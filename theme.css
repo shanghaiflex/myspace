@@ -1,177 +1,356 @@
-/* Одно оформление на весь сайт — журнальное, в духе The New Yorker (18.09.2026, вместо кремовой «бумаги
-   с терракотой»): белая бумага, чёрная антиква, киноварь для рубрик, тонкие линейки вместо теней и
-   скруглений. Каждая страница по-прежнему держит свою вёрстку в inline <style> и подключает этот файл
-   последним, так что здешний :root переопределяет одноимённые токены, а правила ниже — вид элементов,
-   которые есть на всех страницах (полоса меню, заголовки, карточки, кнопки, таблицы).
-
-   Три гарнитуры, все с кириллицей (проверено: Google отдаёт cyrillic-подмножество):
-     --display  Playfair Display — заголовки страниц и карточек. Замена журнальному Irvin: та же
-                высокая контрастность и узкие штрихи; своего Irvin в вебе нет, он лицензионный.
-     --serif    Spectral — весь текст. Замена Caslon, которым набран журнал: у Caslon-клонов с
-                кириллицей либо беда с рисунком, либо крошечный рост строчных, а Spectral рисован
-                под экран и кириллицу имеет родную.
-     --sans     Jost — рубрики, кнопки, шапки таблиц, меню: прописные с разрядкой. Замена Neutraface,
-                которым на сайте журнала набраны названия разделов.
-   Если шрифты не загрузились (телефон без сети), в fallback стоят Georgia / New York — страница
-   остаётся с засечками, а не съезжает в системный сан-сериф. */
-@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Jost:wght@300..600&display=swap");
+/* Body Without Organs · полевые заметки. Общая тема подключается после вёрстки страницы.
+   Source Serif 4 Regular от Adobe (латиница и кириллица). Лицензия рядом со шрифтом. */
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("assets/source-serif-4.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400;
+}
 
 :root {
-  --bg: #fbf9f4; --surface: #ffffff; --surface-2: #f1eee7; --paper: #ffffff; --paper-2: #f1eee7;
-  --text: #14120f; --text-2: #58534b; --text-3: #8b857a;
-  --line: rgba(20,18,15,.14); --line-2: rgba(20,18,15,.3); --rule: #14120f;
-  --accent: #c0362a; --accent-text: #fff; --ok: #2d6a55; --warn: #9c6a12; --bad: #c0362a; --star: #a67c1c;
-  --glass: rgba(251,249,244,.94);
-  --shadow: 0 1px 2px rgba(20,18,15,.1);
-  --shadow-lg: 0 2px 10px rgba(20,18,15,.16);
-  --card: rgba(255,255,255,.94); --card-text: #14120f; --card-text-2: rgba(20,18,15,.66); --card-text-3: rgba(20,18,15,.46);
-  --hero-glass: rgba(255,255,255,.9); --hero-text: #14120f; --hero-text-2: rgba(20,18,15,.66); --hero-text-3: rgba(20,18,15,.46);
-  --photo-veil: linear-gradient(180deg, rgba(251,249,244,.42) 0%, rgba(251,249,244,.8) 50%, rgba(251,249,244,.99) 100%);
-  --terra: #c0362a; --terra-2: #d9584a; --sage: #2d6a55; --sun: #c9a227;
-  --ink: #14120f; --ink-2: rgba(20,18,15,.45); --ink-3: rgba(20,18,15,.16);
-  /* Скругления журналу чужды: бумага режется под прямым углом. Токен оставлен, чтобы страницы,
-     которые считают радиус сами (обложки миксов и лекций), выпрямились вместе со всеми. */
-  --radius: 0px;
-  /* Палитра графиков. Порядок слотов фиксирован и цвета назначаются подряд, никогда по кругу:
-     именно порядок и есть защита от дальтонизма. Набор проверен валидатором (scripts/palette_check.py:
-     OKLab, симуляция Machado 2009) против обеих поверхностей и проходит все шесть проверок — светлота
-     в полосе, цветность выше пола, худшая соседняя пара при дальтонизме, контраст к фону ≥ 3:1.
-     Один и тот же набор годится и для тёмной темы, поэтому ниже он не переопределяется. Менять —
-     только прогнав валидатор заново: прежняя пара «терракота + шалфей» расходилась всего на 14,9 и
-     была неразличима даже при полном зрении. --c1 теперь киноварь рубрик — график и страница об одном;
-     из-за неё --c2 из пурпура стал синим: с киноварью пурпур расходился всего на 13,9 при полном
-     зрении. Нынешние цифры — худшая соседняя пара 20,1 при полном зрении и 12,4 при дальтонизме,
-     все пары 10,2 (было 17,3 / 12,4 / 8,8), контраст к бумаге не ниже 3,25:1.
-     --c0 — не цвет данных, а нейтраль для «прочего», она в счёт слотов не идёт. */
+  color-scheme: only light;
+  --bg: #faf9f5; --surface: #fffefa; --surface-2: #efede6;
+  --paper: var(--surface); --paper-2: var(--surface-2);
+  --text: #25241f; --text-2: #55544d; --text-3: #6d6a60;
+  --line: #dedbd1; --line-2: #bdb8ab; --rule: #a7a395;
+  --accent: #ae4222; --accent-text: #fff; --pencil: #d65b2d;
+  --ok: #2d6a55; --warn: #895b09; --bad: #b93227; --star: #ffc462;
+  --shadow: none; --shadow-lg: 0 8px 26px rgb(52 43 23 / 10%);
+  --glass: var(--bg); --hero-glass: var(--surface);
+  --hero-text: var(--text); --hero-text-2: var(--text-2); --hero-text-3: var(--text-3);
+  --photo-veil: linear-gradient(180deg, #faf9f58c, #faf9f5eb);
+  --terra: var(--accent); --terra-2: var(--pencil); --sage: var(--ok); --sun: #d89937;
+  --sky: #c9d5e3; --sky-2: #e6edf4; --blend: multiply;
+  --ink: var(--text); --ink-2: color-mix(in srgb, var(--ink) 54%, transparent);
+  --ink-3: color-mix(in srgb, var(--ink) 16%, transparent);
+  --radius: 8px;
+  /* У графиков свой проверенный порядок слотов. См. scripts/palette_check.py. */
   --c1: #c0362a; --c2: #2f6fb5; --c3: #5f8c30; --c4: #7d5ea8; --c5: #b8860b; --c6: #00897c;
   --c0: #918b81;
-  --display: "Playfair Display", "New York", "Times New Roman", Georgia, serif;
-  --serif: "Spectral", "Iowan Old Style", "New York", Georgia, serif;
-  --sans: "Jost", "Avenir Next", Futura, "Helvetica Neue", system-ui, sans-serif;
+  --serif: "Source Serif 4", Georgia, "New York", serif;
+  --display: var(--serif);
+  --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, system-ui, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --width: 1264px;
+  --gutter: clamp(18px, 4vw, 48px);
 }
+
+/* Встроенные экраны iOS по-прежнему используют палитру Theme.swift. */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #131210; --surface: #1b1916; --surface-2: #26231e; --paper: #1b1916; --paper-2: #26231e;
+  :root.bow {
+    color-scheme: dark;
+    --bg: #131210; --surface: #1b1916; --surface-2: #26231e;
     --text: #f3f0e8; --text-2: #a5a099; --text-3: #726c63;
-    --line: rgba(243,240,232,.16); --line-2: rgba(243,240,232,.32); --rule: rgba(243,240,232,.85);
-    --accent: #e3604d; --accent-text: #17110f; --ok: #8ab79f; --warn: #d8a548; --bad: #e3604d; --star: #d8a548;
-    --glass: rgba(19,18,16,.92);
-    --shadow: 0 1px 2px rgba(0,0,0,.5);
-    --shadow-lg: 0 2px 12px rgba(0,0,0,.6);
-    --card: rgba(27,25,22,.9); --card-text: #f3f0e8; --card-text-2: rgba(243,240,232,.7); --card-text-3: rgba(243,240,232,.48);
-    --hero-glass: rgba(19,18,16,.82); --hero-text: #f3f0e8; --hero-text-2: rgba(243,240,232,.7); --hero-text-3: rgba(243,240,232,.48);
-    --photo-veil: linear-gradient(180deg, rgba(19,18,16,.45) 0%, rgba(19,18,16,.8) 50%, rgba(19,18,16,.99) 100%);
-    --terra: #e3604d; --terra-2: #ef8271; --sage: #8ab79f; --sun: #d8a548;
-    --ink: #efece4; --ink-2: rgba(239,236,228,.45); --ink-3: rgba(239,236,228,.16);
-    --c0: #7a746b;
+    --line: rgba(243,240,232,.16); --line-2: rgba(243,240,232,.32); --rule: #726c63;
+    --accent: #e3604d; --accent-text: #17110f; --ok: #8ab79f; --warn: #d8a548; --bad: #e3604d;
+    --photo-veil: linear-gradient(180deg, #13121085, #131210ed);
+    --sky: #16223a; --sky-2: #223354; --blend: screen;
+    --drawing: invert(1) hue-rotate(180deg);
   }
+  .bow .sketch::after { mix-blend-mode: screen; opacity: .35; }
 }
 
-/* Бумага плоская: тёплого «света через полотно» на ней нет — страница журнала ничем не подсвечена.
-   content: none гасит и радиальный градиент, который рисует у себя страница «Дом». */
-body:not(:has(.backdrop))::before { content: none; }
-body { position: relative; }
-body, button, input, select, textarea {
-  font-family: var(--serif); letter-spacing: 0; font-optical-sizing: auto; }
-body { font-size: 16px; line-height: 1.52; }
-::selection { background: color-mix(in srgb, var(--accent) 24%, transparent); }
-/* Фотографии-подложки приглушены: журнал печатает снимок краской, а не светит им с экрана. */
-.backdrop .ph { filter: saturate(.72) contrast(1.04); }
+body, button, input, select, textarea { font-family: var(--sans); letter-spacing: normal; }
+body { font-size: 15px; line-height: 1.5; }
+::selection { background: color-mix(in srgb, var(--pencil) 22%, transparent); }
+:focus-visible, .control:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+a, button { -webkit-tap-highlight-color: transparent; }
+button, select { cursor: pointer; }
+button:disabled { cursor: default; }
+a:hover { text-underline-offset: .22em; }
+.wrap, .bar-inner { box-sizing: border-box; margin: auto; max-width: var(--width); padding-inline: var(--gutter); }
+.wrap { padding-top: 30px; }
+main.wrap > .head:has(h1) + .tools { margin-top: -6px; }
+.bow .wrap { padding-top: 14px; }
 
-/* --- полоса меню: шапка выпуска. Двойная линейка снизу, разделы прописными с разрядкой,
-       текущий — киноварью. Блюра нет: бумага не стеклянная. --- */
-.bar { background: var(--glass); border-bottom: 3px double var(--rule);
-  -webkit-backdrop-filter: none; backdrop-filter: none; }
-.bar-inner { padding-top: 17px; padding-bottom: 17px; }
-.nav { font-family: var(--sans); font-size: 13.5px; font-weight: 500; text-transform: uppercase;
-  letter-spacing: .1em; gap: 19px; }
-.nav a { color: var(--text-2); font-weight: 500; }
-.nav a:hover { color: var(--text); }
-.nav a.on { color: var(--accent); font-weight: 500; }
+/* Шапка и автономное меню для небольших экранов. */
+.bar { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line); background: var(--bg); }
+.bow .bar { display: none; }
+.nav, #sections, .brand { display: flex; align-items: center; }
+.nav { justify-content: space-between; gap: 24px; min-height: 72px; }
+.brand { gap: 10px; white-space: nowrap; color: var(--text); text-decoration: none;
+  font: 400 21px/1.1 var(--serif); letter-spacing: -.045em; }
+.brand::before { content: ""; flex: none; width: 35px; height: 35px; background: url(assets/cell.svg) center/contain no-repeat; }
+#sections { flex-wrap: wrap; gap: 0 clamp(14px, 1.58vw, 22px); }
+#sections a { position: relative; font-size: 14px; line-height: 44px; text-decoration: none;
+  font-weight: 500; color: var(--text-2); white-space: nowrap; }
+#sections a:hover, #sections a.on { color: var(--accent); }
+#sections a.on::after {
+  content: ""; position: absolute; inset: auto -2px 6px; height: 5px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 6' preserveAspectRatio='none'%3E%3Cpath d='M1 4 Q26 0 78 3 M16 4 Q43 2 58 4' fill='none' stroke='%23d65b2d' stroke-linecap='round' stroke-width='1.5'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+}
+.nav button { display: none; }
+@media (min-width: 1141px) and (max-width: 1210px) { #sections { column-gap: 13px; } }
+@media (max-width: 1140px) {
+  html.has-menu .nav:not(:has(button)) #sections { display: none; }
+  .nav { min-height: 62px; flex-wrap: wrap; gap: 0 12px; }
+  .nav button { display: flex; align-items: center; gap: 10px; background: none; border: 0;
+    font: 500 14px var(--sans); padding: 0; color: var(--text); min-height: 44px; }
+  .nav button::after { content: ""; height: 6px; width: 17px; border-block: 1.5px solid currentColor; }
+  .nav button[aria-expanded=true] { color: var(--accent); }
+  .nav button[aria-expanded=false] + #sections { display: none; }
+  #sections { display: grid; width: 100%; gap: 0 14px; grid-template-columns: repeat(auto-fit,minmax(130px,1fr));
+    border-top: 1px solid var(--line); padding-block: 10px; max-height: 70dvh; overflow-y: auto; }
+  #sections a { justify-self: start; font-size: 15px; }
+}
+@media (max-width: 420px) {
+  .brand { font-size: 18px; gap: 6px; }
+  .brand::before { width: 29px; height: 29px; }
+  .nav button { gap: 6px; font-size: 13px; }
+  #sections { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
 
-/* --- заголовки --- */
-.head h1, .greet h1, .hero h1, h1#heroTitle, h1#title {
-  font-family: var(--display); font-weight: 500; letter-spacing: -0.012em; line-height: 1.04;
-  font-variation-settings: normal; }
-.head h1, h1#title { font-size: 46px; }
-.greet h1 { font-size: 60px; text-shadow: none; }
-/* Под заголовком страницы — линейка; над разделом внутри страницы — тоже. Так полоса текста
-   делится на рубрики, как на журнальном развороте. */
-.head:has(h1) { border-bottom: 1px solid var(--rule); padding-bottom: 12px; }
-.sechead, .head:has(h2) { border-top: 1px solid var(--rule); padding-top: 9px; }
-.sechead h2, .head h2, .card h2, .tile h2, .dish h3, .art h3 {
-  font-family: var(--display); font-weight: 500; letter-spacing: -0.01em; line-height: 1.16; }
-.card h2, .tile h2 { font-size: 22px; }
-.sechead h2, .head h2 { font-size: 23px; }
-.card .t, .row .t b { font-family: var(--display); font-weight: 500; }
-.card .t { font-size: 15px; letter-spacing: -0.005em; }
-/* На телефоне кегль заголовков свой: страницы задают его сами, но здешнее правило идёт последним,
-   поэтому уменьшать приходится тоже здесь. */
+/* Наброски в полях. Один лист из 3 × 4 рисунков, загружается один раз. */
+[data-page=films]    { --figure: 0% 0%; }
+[data-page=books]    { --figure: 50% 0%; }
+[data-page=mixes]    { --figure: 100% 0%; }
+[data-page=lectures] { --figure: 0% 33.333%; }
+[data-page=health]   { --figure: 50% 33.333%; }
+[data-page=pantry]   { --figure: 100% 33.333%; }
+[data-page=spend]    { --figure: 0% 66.667%; }
+[data-page=invest]   { --figure: 50% 66.667%; }
+[data-page=reads]    { --figure: 100% 66.667%; }
+[data-page=french]   { --figure: 0% 100%; }
+[data-page=home]     { --figure: 50% 100%; }
+[data-page=year]     { --figure: 100% 100%; }
+.wrap > .head:has(h1), [data-page=home] .hero {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; align-content: center;
+  column-gap: 22px; row-gap: 6px; min-height: 108px; padding-block: 0 22px;
+  margin-block: 0 26px; border-bottom: 1px solid var(--line-2);
+}
+.wrap > .head:has(h1)::after, [data-page=home] .hero::after, [data-page=year] .tag::before {
+  content: ""; display: block; grid-column: -2; grid-row: 1/3; width: 144px; aspect-ratio: 4/3;
+  background: url("assets/figures.webp") var(--figure) / 300% 400% no-repeat;
+  mix-blend-mode: var(--blend); filter: brightness(.72) contrast(2.5) var(--drawing, ); pointer-events: none;
+}
+.head h1, .hero h1, .greet h1, .login h1 {
+  font: 400 clamp(39px, 4.65vw, 62px)/1.07 var(--display);
+  letter-spacing: -.048em; margin: 0; overflow-wrap: anywhere; }
+.head:has(h1) h1, [data-page=home] .hero > div { align-self: end; }
+.head:has(h1) .meta, .head .sub, [data-page=home] .hero .sub {
+  align-self: start; margin: 0; font: 400 14px/1.45 var(--sans); color: var(--text-2); }
+@media (min-width: 761px) {
+  .wrap > .head:has(.addbox,.search,.control) { grid-template-columns: minmax(0,1fr) auto auto; }
+}
+.head:has(h1) :is(.addbox,.search,.control) { grid-column: 2; grid-row: 1/3; justify-self: end; }
+.head:has(.addbox,.search) h1 { grid-row: 1/3; align-self: center; }
+.head .addbox { width: min(32vw,370px); }
+@media (max-width: 760px) {
+  .wrap { padding-top: 20px; }
+  .wrap > .head:has(h1), [data-page=home] .hero { grid-template-columns: minmax(0,1fr) auto;
+    gap: 6px 10px; margin-bottom: 18px; min-height: 0; padding-bottom: 15px; }
+  .head h1, .hero h1 { font-size: clamp(30px,7vw,41px); }
+  .wrap > .head:has(h1)::after, [data-page=home] .hero::after { width: clamp(80px,25vw,120px); }
+  .head:has(h1) :is(.addbox,.search,.control) { grid-column: 1/-1; grid-row: 3; margin-top: 6px;
+    justify-self: start; min-width: 0; width: 100%; }
+  .head:has(h1) .control { width: fit-content; }
+  .head:has(h1) .meta, .head .sub, [data-page=home] .hero .sub { font-size: 13px; }
+}
+
+/* Первая полоса. */
+.greet { display: grid; grid-template-columns: minmax(0, 1fr) 44%; align-items: center;
+  gap: 12px 32px; padding: 18px 0 16px; margin-bottom: 30px; }
+.greet #date, .eyebrow, .card .eyebrow, .hero .eyebrow, .art .src, .tile .lbl, th, .score .l {
+  font: 400 11px/1.45 var(--mono); color: var(--accent); text-transform: uppercase; letter-spacing: .075em; }
+.greet #date { margin: 0 0 13px; font-size: 12px; }
+.greet h1 { font-size: clamp(52px,6.35vw,84px); line-height: 1.06; letter-spacing: -.055em; }
+.greet h1::after { content: "."; color: var(--pencil); }
+.greet .annual:not([hidden]) { margin-top: 7px; color: var(--text-2); font: 400 14px var(--sans);
+  letter-spacing: 0; text-transform: none; }
+.greet .annual span { color: var(--accent); font-size: 20px; transition: transform .18s; }
+.greet .annual:hover { color: var(--accent); }
+.greet .annual:hover span { transform: translateX(4px); }
+.greet .sys { grid-column: 1/-1; overflow-wrap: anywhere; }
+.mitosis { aspect-ratio: 3.6; background: url(assets/mitosis.webp) 50% 50% / 140% auto no-repeat;
+  mix-blend-mode: var(--blend); filter: brightness(.77) contrast(2) var(--drawing, ); }
+.page { grid-template-columns: minmax(0, 1fr) minmax(310px,31%); gap: 5%; }
+.cards { grid-template-columns: minmax(0,1fr); align-content: start; }
+.cards .card.c12 { grid-column: 1/-1; border-color: var(--line); padding-block: 21px 24px; gap: 14px; }
+.shelf { top: 90px; padding: 0; border: 0; }
+.page:has(.cards:empty) { grid-template-columns: minmax(0,760px); }
+.cards:empty, .shelf:empty { display: none; }
+.day-head, .shelf .shelf-head { margin: 0; padding: 0 0 14px; color: var(--text); font: 400 31px/1.16 var(--serif);
+  text-transform: none; letter-spacing: -.035em; }
+.day-head + .card.c12, .shelf .shelf-head + .item { border-top: 1px solid var(--rule); }
+.shelf .item { padding-block: 18px; }
+.shelf .item h3, .fit .pick .t { font: 400 18px/1.24 var(--serif); letter-spacing: -.018em; }
+.shelf .item .note, .item .sub, .fit .pick .s, .wxtxt .s { font: 400 13px/1.45 var(--sans); }
+.eyebrow .more, .card .eyebrow .more { font: 400 13px/1.4 var(--sans); letter-spacing: 0;
+  color: var(--text-3); text-transform: none; }
+.eyebrow, .rechead, .sechead { flex-wrap: wrap; }
+.cards .sc .ch { font-size: 16px; }
+.sc .ch .tm, .hours .s, .hours .t, .times, .stats, th { font-family: var(--mono);
+  font-size: 12px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.card.wx .wxrow { gap: 14px; }
+.wxtemp { font-size: 46px; font-weight: 400; letter-spacing: -.06em; }
+.wxicon svg, .hours svg { display: block; width: 44px; height: 44px; }
+.wxtxt { flex: 1 1 210px; }
+.wxtxt .t { font: 400 18px/1.3 var(--serif); }
+.hours { flex: 1 1 100%; margin: 4px 0 0; }
+.hours .hr { flex: 1 0 44px; }
+.fit .img svg { width: 28px; height: 28px; }
+.hours svg { width: 23px; height: 23px; margin: 6px auto; }
+.card.hl .note, [data-page=health] .card .note { font: 400 19px/1.55 var(--serif); letter-spacing: -.008em; }
+.card.hl .stats { font: 400 12px/1.4 var(--sans); text-transform: none; gap: 14px 28px; }
+.card.hl .stats b, .stats b, .hero div b, .scores .score .v { font: 400 24px/1.22 var(--serif); letter-spacing: -.025em; }
+.card.hl .stats b { margin-block: 3px; }
+.item .img, .pick .img, .item .opts button, .gap input { border-radius: 5px; }
+.item .opts button:hover { color: var(--accent); background: var(--surface); }
+.item .acts .btn, .card.hl .acts.rv .btn { font: 500 13px/1.4 var(--sans); text-transform: none; letter-spacing: 0; }
+@media (max-width: 960px) {
+  .page { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .shelf { position: static; margin-top: 0; }
+  .greet { margin-bottom: 18px; }
+  .shelf .shelf-head { padding-top: 0; }
+}
+@media (min-width: 961px) and (max-width: 1100px) {
+  .shelf { position: sticky; }
+  .fit .picks { grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); }
+  .fit .pick { padding-inline: 12px; }
+}
+@media (max-width: 760px) {
+  .greet { grid-template-columns: minmax(0, 1fr) 30%; gap: 8px; padding-block: 8px 0; margin-bottom: 19px; }
+  .greet #date { font-size: 10px; letter-spacing: .03em; margin-bottom: 10px; }
+  .greet h1 { font-size: clamp(31px,8.85vw,51px); }
+  .greet .annual:not([hidden]) { margin-top: 2px; }
+  .greet .mitosis { aspect-ratio: 1.04; max-width: 144px; width: 100%; justify-self: end;
+    background-size: 535% auto; background-position: 83.3% 50%; }
+  .day-head, .shelf .shelf-head { font-size: 26px; padding-bottom: 9px; }
+  .cards .card.c12 { padding-block: 16px 19px; }
+  .card.hl .note, [data-page=health] .card .note { font-size: 17.5px; }
+  .card .eyebrow { row-gap: 4px; }
+  .card .eyebrow .more { margin-left: 0; }
+  .card.wx .wxrow { gap: 10px; }
+  .wxtemp { font-size: 38px; }
+  .wxtxt { flex-basis: 152px; }
+  .wxtxt .t { font-size: 16px; }
+  .hours .hr { flex-basis: 41px; min-width: 41px; }
+  .card.hl .stats { gap: 12px 20px; }
+}
+
+/* Каталоги и формы. */
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 32px; }
+.tools .spacer { flex: 1; }
+.segmented { max-width: 100%; padding: 0; gap: 4px; background: none; flex-wrap: wrap; }
+.segmented button, .sheet .segmented button { color: var(--text-2); font: 500 14px/1.3 var(--sans);
+  padding: 10px 12px; border-radius: 7px; }
+.segmented button:hover { background: var(--surface-2); }
+.segmented button.on { background: var(--text); color: var(--bg); box-shadow: none; }
+.segmented button.on .n { color: inherit; opacity: .8; }
+.control, .search input, .addbox input, textarea, .sheet select, .sheet input:not([type=range]) {
+  background: var(--surface); border-radius: 7px; border: 1px solid var(--line); min-height: 40px; }
+.control { font-size: 13px; }
+.control .dir:hover { background: var(--surface-2); }
+.search input:focus, .addbox input:focus { box-shadow: none; border-color: var(--accent); }
+@media (max-width: 1080px) {
+  .tools .spacer { display: none; }
+  .tools .segmented { width: 100%; }
+  .tools .search { flex: 1; min-width: 0; }
+}
 @media (max-width: 640px) {
-  .nav { font-size: 12px; letter-spacing: .08em; gap: 6px 14px; }
-  .bar-inner { padding-top: 13px; padding-bottom: 13px; }
-  .head h1, h1#title { font-size: 33px; }
-  .greet h1 { font-size: 42px; }
-  .sechead h2, .head h2 { font-size: 20px; }
-  .card h2, .tile h2 { font-size: 20px; }
+  .tools { margin-bottom: 21px; gap: 10px 6px; }
+  .tools .segmented { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .tools .segmented:has(:last-child:nth-child(3)) { display: flex; }
+  .tools .segmented button { white-space: normal; flex: auto; padding: 10px 6px; font-size: 13px; }
+  .tools .control span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .tools .control { padding-left: 4px; gap: 0; }
+  .tools .control select { max-width: 24vw; text-overflow: ellipsis; }
+  input[type=search], input[type=url], textarea { font-size: 16px; }
 }
-/* Подписи, сноски и пояснения — курсивом, как подписи к картинкам в журнале. */
-.head .meta, .head .sub, .sechead .meta, .card .sub, .card .alt, .hero .sub, .hero .meta, .foot, .why, .note, .empty, .sched, .cap {
-  font-family: var(--serif); font-style: italic; }
-.head .meta, .sechead .meta { font-size: 14px; }
 
-/* --- рубрики: прописные с разрядкой, киноварью --- */
-/* .src — та же рубрика, только про источник (издание у статьи, площадка у микса). */
-.art .src, .src { font-family: var(--sans); font-size: 10.5px; font-weight: 500; letter-spacing: .12em;
-  text-transform: uppercase; }
-.eyebrow, .card .eyebrow, .hero .eyebrow {
-  font-family: var(--sans); font-size: 10.5px; font-weight: 500; letter-spacing: .17em;
-  text-transform: uppercase; color: var(--accent); }
-.card .eyebrow .more, .eyebrow .more {
-  font-family: var(--serif); font-style: italic; font-size: 13.5px; font-weight: 400;
-  letter-spacing: 0; text-transform: none; color: var(--text-3); }
-/* В «more» иногда лежит не ссылка, а кнопка («Обновить») — она остаётся кнопкой, а не подписью. */
-.eyebrow .more .btn, .eyebrow .more button {
-  font-family: var(--sans); font-style: normal; text-transform: uppercase; letter-spacing: .1em; font-size: 11.5px; }
-
-/* Прямой угол на всю страницу. Страницы скругляют кто во что горазд (10–30 px), а бумага режется
-   ровно, и правило должно перебивать даже двойные селекторы вроде `.card.wx.c4` — отсюда цепочка
-   `:not()`: каждый класс в ней добавляет вес, а перечисление внутри одной скобки — нет. Круглым
-   остаётся только то, что круглое по смыслу: кнопка «играть», ползунки, тумблеры, точки и кружки. */
-:not(.btn.play):not(.knob):not(.rail):not(.fill):not(.prog):not(.meter):not(.ico):not(.sw):not(.chev):not(.st):not(.halo):not(i) {
-  border-radius: 0; }
-.btn.play, .knob, .chev, .ico, .sw, .sw::after, .chip i, input[type=range]::-webkit-slider-thumb { border-radius: 999px; }
-.prog, .rail, .fill, .meter, .bar-wrap .rail, .bar-wrap .fill { border-radius: 999px; }
-
-/* Печать плоская: тени остаются только под обложками при наведении, чтобы карточка отзывалась на курсор.
-   Двойной класс в селекторе — чтобы перебить страничные `.card.art .thumb` и им подобные. */
-.card.card, .card.card .thumb, .card.card .cover, .card.card .poster, .row .img, .list .img, .posters a,
-.fit .pick .img, .rec .cv, .art .pic, .sketch, .hero.hero, .dish, .tile {
-  box-shadow: none; }
-
-/* --- карточки: не стеклянные плашки с тенью, а вырезки из бумаги: прямой угол, волосяная рамка.
-       Фон и рамку карточки задаёт сама страница токенами (--card / --surface / --line), поэтому здесь
-       только то, что безопасно для страниц, где .card — это плитка с постером без фона вовсе. --- */
-.card { -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--line); }
-.card:hover .cover, .card:hover .poster { box-shadow: var(--shadow-lg); }
-
-/* --- кнопки, чипы, переключатели: прямоугольные, прописными --- */
-.btn, .chip, .tab, .segmented button, .acts button, .sechead button, .rec .acts button {
-  font-family: var(--sans); text-transform: uppercase; letter-spacing: .1em; font-weight: 500; }
-.btn, .acts button, .sechead button, .rec .acts button { font-size: 11.5px; }
-.chip, .tab { font-size: 10.5px; }
-.btn.sec { font-variant-numeric: tabular-nums; }
-
-/* --- таблицы и числа: шапка прописными, цифры в колонку --- */
-th { font-family: var(--sans); font-size: 10.5px; font-weight: 500; letter-spacing: .12em;
-  text-transform: uppercase; color: var(--text-3); }
-td, .n, output, .score, .hero div b { font-variant-numeric: tabular-nums; }
-
-
-/* Несколько цветов страницы держат у себя мимо палитры (системные зелёный и красный iOS, оранжевый
-   у лекций «в планах») — здесь они возвращаются в журнальный набор. */
+/* Рубрики, обложки, заметки и проигрыватели. */
+.sheet h2, .sechead h2, .rechead h2, .head h2, .card h2, .tile h2, .dish h3,
+.art h3, .hero #heroTitle { font: 400 25px/1.17 var(--display); letter-spacing: -.028em; }
+.sheet h2 { font-size: 30px; }
+.art h3, .dish h3 { font-size: 21px; }
+.rechead .meta, .sechead .meta, .head h2 + .meta { font-size: 13px; }
+.grid .card:has(.poster,.cover) .t, .rec .t, .row .t b { font: 400 17px/1.24 var(--serif); letter-spacing: -.015em; }
+.rec .why, .art .why, .sheet p, .hist p { font: 400 15.5px/1.45 var(--serif); }
+.sheet p { font-size: 17px; }
+.rec .acts, .item .acts, .art .acts, .controls { flex-wrap: wrap; }
+.rec .acts button, .acts button, .btn:not(.play), button.btn:not(.play), .chip, .tab, .pill, .day .pill {
+  border-radius: 6px; font-family: var(--sans); letter-spacing: 0; }
+.rec .acts button, .art .acts button { font-size: 13px; min-height: 36px; }
 .rec .acts .like:hover { background: var(--ok); color: var(--surface); }
 .rec .acts .no:hover { background: var(--bad); color: var(--surface); }
-.hero .links button.danger:hover { color: var(--bad); }
+.sheet .foot .del, .hero .links button.danger:hover { color: var(--bad); }
 .pomo.run.rest .phase { color: var(--ok); }
-.chip.queued { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+.chip.queued { background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--warn); }
+th { font-size: 11px; color: var(--text-2); letter-spacing: .04em; }
+td, .n, output, .score, .hero div b { font-variant-numeric: tabular-nums; }
+.grid > .card, .recgrid > .rec, .arts .art, .dish, .sketch, .tile, .sheet, .score, .card .poster,
+.card .cover, .hero .art .cover, .rec .cv, #hero, dialog { border-radius: var(--radius); box-shadow: none; }
+.grid > .card, .recgrid > .rec, .arts .art, .tile, .dish { border-color: var(--line); min-width: 0; }
+.recgrid:has(> :nth-child(3)) { grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)); }
+.grid > .card:has(.poster,.cover) { border-radius: 0; }
+.badge, .badge.imdb, .card .dur, .art .pic .tag { border-radius: 4px; background: #23221eed; color: #fff; }
+.card:hover .poster, .card:hover .cover, .art:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.sheet { box-shadow: var(--shadow-lg); }
+.rec .top > div, .rec .body { min-width: 0; overflow-wrap: anywhere; }
+#hero { border: 1px solid var(--line); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.hero #heroTitle { font-size: clamp(25px,2.7vw,37px); }
+.hero .btn.play { background: var(--text); color: var(--bg); box-shadow: none; }
+.hero .btn.play:hover { background: var(--accent); color: var(--accent-text); }
+.rec .cv:empty, .item .img:empty, .pick .img:empty {
+  background: var(--surface-2) url(assets/cell.svg) center / 50% auto no-repeat; }
+.hero .art .cover:empty { background: var(--surface-2); }
+.hero .art .cover:empty::after { content: ""; width: 75%; aspect-ratio: 4/3;
+  background: url(assets/figures.webp) var(--figure) / 300% 400% no-repeat;
+  mix-blend-mode: var(--blend); filter: var(--drawing, none); }
+.toolbar .control { max-width: 100%; }
+.toolbar .control select { min-width: 0; text-overflow: ellipsis; }
+.hero .info, .hero .art, .card, .card .sub, .item, .shelf, .cards, .control, .sechead .meta { min-width: 0; }
+.hero .info, .card .sub, .item, .card .note, .hint, .foot { overflow-wrap: anywhere; }
+.bar-wrap .fill, .bar-wrap .knob { background: var(--accent); }
+body:not(.fs) .backdrop, body.fs .wrap > .head:has(h1) { display: none; }
+body.fs #hero { background: color-mix(in srgb,var(--surface) 92%,transparent); }
+@media (max-width: 640px) {
+  .sheet h2 { font-size: 25px; }
+  .sechead h2, .rechead h2, .head h2, .tile h2 { font-size: 22px; }
+  .rechead, .sechead, .head:has(h2) { gap: 8px; flex-wrap: wrap; }
+  .rechead:has(.spacer) .meta { order: 1; width: 100%; }
+  .recgrid, .arts { grid-template-columns: minmax(0,1fr); }
+  .hero .controls { gap: 8px; }
+  body.fs .hero #heroTitle { font-size: 25px; }
+  body.fs .hero .art { padding: 18px 18px 0; }
+  body.fs .hero .info { padding: 18px; }
+  .sheet .segmented button { font-size: 13px; padding-inline: 8px; }
+}
+
+/* На узкой оси подписываем кварталы. Каждый месяц остаётся доступен для выбора. */
+@media (max-width: 780px) {
+  [data-page=spend] .xaxis div:not(:nth-child(3n+1)) { visibility: hidden; }
+  [data-page=spend] .col.on::after { content: ""; position: absolute; inset: auto 0 -5px;
+    height: 2px; background: var(--text); }
+  [data-page=spend] .col:last-child .tag { left: auto; }
+}
+
+/* Альманах сохраняет интерактивные рисунки и три оттенка бумаги. */
+[data-page=year].red { --field: color-mix(in srgb,var(--pencil) 6%,var(--bg)); }
+[data-page=year].ink { --field: var(--bg); --spot: var(--accent); }
+[data-page=year].blue { --field: color-mix(in srgb,var(--c2) 6%,var(--bg)); --spot: var(--c2); }
+[data-page=year] .tag { font-family: var(--mono); letter-spacing: .075em; font-weight: 400; color: var(--spot); }
+[data-page=year] .tag::before { width: 74px; margin: 0 auto 8px; }
+[data-page=year] article:has(.sun) .tag::before { display: none; }
+#forward { border-radius: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important;
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
+
+/* Вход использует ту же бумагу, семейство и набросок, что и главная. */
+.login { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center;
+  background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+.login form { width: min(390px, 88vw); padding: 32px 0 10vh; }
+.login .mitosis { width: 90%; margin: 0 auto 34px; }
+.login h1 { font-size: clamp(29px, 8.6vw, 41px); text-align: center; }
+.login label { display: block; font-size: 14px; margin: 32px 0 8px; color: var(--text-2); }
+.login input, .login button { box-sizing: border-box; width: 100%; padding: 13px 15px; border-radius: 7px;
+  font-size: 16px; border: 1px solid var(--line-2); background: var(--surface); color: inherit; }
+.login input:focus { outline: 2px solid color-mix(in srgb,var(--pencil) 30%,transparent);
+  outline-offset: 1px; border-color: var(--accent); }
+.login button { margin-top: 16px; background: var(--text); color: var(--bg); border: none; }
+.login button:hover { background: var(--accent); }
+.login .err { font-size: 14px; color: var(--bad); }
+.login .err:not(:empty) { margin-top: 10px; }

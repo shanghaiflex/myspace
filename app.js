@@ -1,18 +1,41 @@
-// Внутри приложения BoW (window.BoW) у каждой страницы сайта свой таб снизу, поэтому меню сайта в нём
-// лишнее: оно ведёт туда же, но мимо табов — и показывает «Еду», которой в приложении нет вовсе.
-// Стиль добавляется синхронно, до отрисовки, иначе меню успевает мигнуть; полосу, в которой кроме меню
-// ничего не было (главная, Well-being, Почитать, Дом), убираем целиком — пустая планка ест высоту экрана.
-if (window.BoW) {
-  document.documentElement.classList.add('bow');
-  document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '.bow .nav { display: none }' }));
-  document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('.bar').forEach(bar => {
-      const inner = bar.querySelector('.bar-inner') || bar;
-      inner.querySelectorAll('.nav').forEach(nav => nav.remove());
-      if (!inner.querySelector('*')) {
-        bar.remove();
-        document.querySelectorAll('.wrap').forEach(wrap => wrap.style.paddingTop = '20px');
-      }
-    });
+// В BoW за переходы отвечают родные табы. Поиск и фильтры остаются в самом разделе.
+document.documentElement.classList.add(window.BoW ? 'bow' : 'has-menu');
+
+// Если внешняя обложка недоступна, оставляем скетч из темы.
+document.addEventListener('error', event => {
+  const image = event.target;
+  if (image instanceof HTMLImageElement && image.matches('#heroCover > img, .rec .cv > img')) {
+    image.remove();
+  }
+}, true);
+
+document.addEventListener('DOMContentLoaded', () => {
+  const nav = document.querySelector('.nav');
+  if (!nav) return;
+  if (window.BoW) {
+    nav.closest('.bar').remove();
+    return;
+  }
+
+  // Без JS ссылки остаются видимыми. На узком экране открываем их по кнопке.
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Разделы';
+  button.setAttribute('aria-controls', 'sections');
+  const expand = open => button.setAttribute('aria-expanded', String(open));
+  expand(false);
+  nav.insertBefore(button, nav.querySelector('#sections'));
+  button.addEventListener('click', () => expand(button.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('click', e => {
+    if (!nav.contains(e.target)) expand(false);
   });
-}
+  nav.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+      expand(false);
+      button.focus();
+    }
+  });
+  nav.addEventListener('focusout', e => {
+    if (e.relatedTarget && !nav.contains(e.relatedTarget)) expand(false);
+  });
+});

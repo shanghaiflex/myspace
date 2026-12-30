@@ -33,20 +33,22 @@ if [ -z "$NOMINI" ]; then
   done
 fi
 
-# 1c. cache-bust the shared stylesheet. Cloudflare кэширует .css на четыре часа и подменяет наш
+# 1c. cache-bust the shared stylesheet and navigation script. Cloudflare кэширует .css на четыре часа и подменяет наш
 # `Cache-Control: no-cache` своим `max-age=14400` — после правки theme.css браузер несколько часов
 # держит старую копию. Однажды это стоило страницы «Траты»: разметка приехала новая, палитра осталась
 # старая, `var(--c1)` не разрешался, и столбики стали прозрачными. Версия в ссылке = md5 файла, так
 # что новый адрес появляется ровно тогда, когда файл изменился.
 python3 - <<'BUST'
 import glob, hashlib, re
-ver = hashlib.md5(open("theme.css", "rb").read()).hexdigest()[:8]
+versions = {name: hashlib.md5(open(name, "rb").read()).hexdigest()[:8]
+            for name in ("theme.css", "app.js")}
 for f in glob.glob("*.html"):
-    s = open(f, encoding="utf-8").read()
-    new = re.sub(r'href="theme\.css(\?v=[0-9a-f]+)?"', f'href="theme.css?v={ver}"', s)
+    s = new = open(f, encoding="utf-8").read()
+    for name, ver in versions.items():
+        new = re.sub(rf'((?:href|src)="{re.escape(name)})(?:\?v=[0-9a-f]+)?"', rf'\1?v={ver}"', new)
     if new != s:
         open(f, "w", encoding="utf-8").write(new)
-        print(f"  cache-bust: {f} → theme.css?v={ver}")
+        print(f"  cache-bust: {f}")
 BUST
 
 # 2. commit everything
@@ -58,7 +60,7 @@ git push -q origin main && echo "pushed to github"
 
 # 4. deploy to the mini
 if [ -z "$NOMINI" ]; then
-  rsync -az --delete --exclude .git --exclude audio --exclude .env --exclude .session_secret --exclude logs --exclude "health.db*" --exclude backups --exclude pantry.json --exclude dishes --exclude reads/img --exclude french/img --exclude data/calendar.ics --exclude data/calendar-deleted --exclude data/lamp-phase.json --exclude data/vacuum-day.json --exclude data/invest.json --exclude "data/avito-watch.json*" --exclude avito/watches --exclude "data/selfcheck.json*" --exclude data/me.md --exclude data/races --exclude "data/lkdr-*.json" --exclude "data/roborock-*.json" --exclude commons_cache --exclude "scripts/pantrylib/data/receipts.json" --exclude __pycache__ --exclude .DS_Store ./ "$HOST:movies/"
+  rsync -az --delete --exclude /generated_images/ --exclude .git --exclude audio --exclude .env --exclude .session_secret --exclude logs --exclude "health.db*" --exclude backups --exclude pantry.json --exclude dishes --exclude reads/img --exclude french/img --exclude data/calendar.ics --exclude data/calendar-deleted --exclude data/lamp-phase.json --exclude data/vacuum-day.json --exclude data/invest.json --exclude "data/avito-watch.json*" --exclude avito/watches --exclude "data/selfcheck.json*" --exclude data/me.md --exclude data/races --exclude "data/lkdr-*.json" --exclude "data/roborock-*.json" --exclude commons_cache --exclude "scripts/pantrylib/data/receipts.json" --exclude __pycache__ --exclude .DS_Store ./ "$HOST:movies/"
   # Профиль «обо мне» (context.py me) — вне репозитория, он публичный: источник — ~/.claude/me.md ноутбука.
   [ -f "$HOME/.claude/me.md" ] && rsync -az "$HOME/.claude/me.md" "$HOST:movies/data/me.md" 2>/dev/null || true
   [ -d audio ] && rsync -az --exclude '*.part' audio/ "$HOST:movies/audio/" 2>/dev/null || true

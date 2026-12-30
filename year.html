@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Твой 2026 · Body Without Organs</title>
+<link rel="icon" type="image/svg+xml" href="assets/cell.svg">
 <style>
 * { box-sizing:border-box }
 html, body { margin:0 }
@@ -15,9 +16,6 @@ body {
   padding:max(8px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));
   -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%;
 }
-.red { --field:var(--accent); --fg:var(--accent-text); --spot:var(--text) }
-.ink { --field:var(--text); --fg:var(--bg); --spot:color-mix(in srgb,var(--accent) 64%,var(--bg)) }
-.blue { --field:color-mix(in srgb,var(--c2) 12%,var(--bg)); --spot:color-mix(in srgb,var(--c2) 80%,var(--text)) }
 header,footer,article { width:100%; max-width:540px; margin:auto }
 header,footer { flex:none }
 nav,footer,.row,.topline { display:flex; align-items:center; justify-content:space-between; gap:10px }
@@ -138,10 +136,10 @@ dialog p { font-size:18px; margin-top:16px }
   *,*::before,*::after { animation:none!important; transition:none!important }
 }
 </style>
-<link rel="stylesheet" href="theme.css?v=91d6e29a">
-<script src="app.js"></script>
+<link rel="stylesheet" href="theme.css?v=bff1a209">
+<script src="app.js?v=597e653d"></script>
 </head>
-<body class="red">
+<body data-page="year" class="red">
 <header>
   <nav><a href="/">Body Without Organs</a><span id="count"></span>
     <button id="contents" aria-label="Содержание" disabled><svg width="24" height="22" aria-hidden="true"><path d="M1 4h22M1 11h22M1 18h22" stroke="currentColor" stroke-width="2"/></svg></button>

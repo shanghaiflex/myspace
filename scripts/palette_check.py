@@ -30,7 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 THEME = ROOT / "theme.css"
 
-LIGHT_BG = "#ffffff"   # --surface светлой темы: карточка, на которой стоит график
+LIGHT_BG = "#fffefa"   # --surface светлой темы: карточка, на которой стоит график
 DARK_BG = "#1b1916"    # --surface тёмной темы
 L_BAND = (0.42, 0.72)  # светлота OKLab
 C_FLOOR = 0.06         # цветность OKLab

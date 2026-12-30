@@ -3,50 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Доброе утро</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☀️</text></svg>">
+<title>Body Without Organs</title>
+<link rel="icon" type="image/svg+xml" href="assets/cell.svg">
 <style>
-  :root {
-    color-scheme: light dark;
-    --bg: #fafafa; --surface: #ffffff; --surface-2: #f2f2f4;
-    --text: #1d1d1f; --text-2: #6e6e73; --text-3: #a1a1a6;
-    --line: rgba(0,0,0,.08); --accent: #0071e3; --ok: #34c759;
-    --shadow: 0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
-    --shadow-lg: 0 2px 8px rgba(0,0,0,.08), 0 24px 64px rgba(0,0,0,.18);
-    --glass: rgba(250,250,250,.7);
-    --photo-veil: linear-gradient(180deg, rgba(255,255,255,.2) 0%, rgba(250,250,250,.6) 50%, rgba(250,250,250,.97) 100%);
-    --card: rgba(255,255,255,.66); --card-text: #1d1d1f; --card-text-2: rgba(29,29,31,.7); --card-text-3: rgba(29,29,31,.5);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #000; --surface: #1c1c1e; --surface-2: #2c2c2e;
-      --text: #f5f5f7; --text-2: #a1a1a6; --text-3: #6e6e73;
-      --line: rgba(255,255,255,.1); --accent: #2997ff; --ok: #30d158;
-      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.4);
-      --shadow-lg: 0 2px 8px rgba(0,0,0,.5), 0 24px 64px rgba(0,0,0,.6);
-      --glass: rgba(0,0,0,.55);
-      --photo-veil: linear-gradient(180deg, rgba(0,0,0,.3) 0%, rgba(0,0,0,.6) 50%, rgba(0,0,0,.97) 100%);
-      --card: rgba(22,22,24,.55); --card-text: #fff; --card-text-2: rgba(255,255,255,.72); --card-text-3: rgba(255,255,255,.48);
-    }
-  }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Inter, system-ui, sans-serif;
-    background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 15px; line-height: 1.45; letter-spacing: -0.01em; min-height: 100vh; }
+  body { background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-size: 15px; line-height: 1.45; letter-spacing: -0.01em; min-height: 100vh; }
   a { color: inherit; text-decoration: none; }
 
-  .bar { position: sticky; top: 0; z-index: 20; background: var(--glass); border-bottom: 1px solid var(--line); }
-  .bar-inner { max-width: 1180px; margin: 0 auto; padding: 14px 32px; display: flex; align-items: center; gap: 20px; }
-  .nav { display: flex; gap: 18px; flex-wrap: wrap; }
-
-  /* Фотография — обложка выпуска: она стоит только вверху и растворяется в бумаге. Раньше снимок шёл
-     через всю страницу, и белые плашки поверх него давали ту самую рябь. */
-  .backdrop { position: absolute; inset: 0 0 auto; height: 380px; z-index: -2; background: var(--bg); overflow: hidden; }
-  .backdrop .ph { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 1.4s ease; transform: scale(1.04); }
-  .backdrop .ph.on { opacity: 1; }
-  .backdrop .veil { position: absolute; inset: 0;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 52%, transparent) 0%,
-                                        color-mix(in srgb, var(--bg) 86%, transparent) 62%, var(--bg) 100%); }
 
   .wrap { max-width: 1180px; margin: 0 auto; padding: 44px 32px 110px; }
   .greet { margin-bottom: 26px; }
@@ -146,7 +110,7 @@
   .hours .t { font-size: 12.5px; font-variant-numeric: tabular-nums; }
   @media (max-width: 900px) { .hours { margin-left: 0; width: 100%; } }
 
-  /* Дела на сегодня: строка событий, прошедшие приглушены, текущее — киноварью. */
+  /* Расписание: строка событий, прошедшие приглушены, текущее — киноварью. */
   .sc .chips { display: flex; gap: 6px 24px; flex-wrap: wrap; }
   .sc .ch { display: inline-flex; align-items: baseline; gap: 9px; font-size: 15.5px; }
   .sc .ch .tm { font-family: var(--sans); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase;
@@ -192,7 +156,7 @@
   .card.hl .acts.rv button.btn { border: 0; background: none; color: var(--text-3); cursor: pointer; margin: 0; }
   .card.hl .acts.rv button.btn:hover, .card.hl .acts.rv button.btn.on { color: var(--accent); }
 
-  @media (max-width: 1080px) {
+  @media (max-width: 960px) {
     .page { grid-template-columns: 1fr; gap: 0; }
     .shelf { position: static; border-left: 0; padding-left: 0; margin-top: 10px; }
     .shelf .shelf-head { padding-top: 26px; }
@@ -204,34 +168,33 @@
     .fit .pick:first-child { border-top: 0; padding-top: 2px; }
   }
   @media (max-width: 640px) {
-    .bar-inner { padding: 12px 16px; }
     .wrap { padding: 26px 16px 80px; } .cards { gap: 0 20px; margin-top: 6px; }
-    .backdrop { height: 300px; }
     .card { padding: 13px 0 22px; } .card h2 { font-size: 20px; }
     .stats { gap: 14px 24px; } .stats b { font-size: 19px; }
     .img.sq { width: 72px; height: 72px; } .img.wide { width: 112px; height: 63px; }
     .card.hl .note { font-size: 17px; }
   }
-/* Phone: the nav wraps onto a second row instead of pushing the page sideways (the sticky bar ended at «Еда»
-   and the whole page scrolled horizontally in the BoW app). */
-@media (max-width: 760px) {
-  html, body { overflow-x: hidden; }
-  .bar-inner { flex-wrap: wrap; }
-  .nav { flex-wrap: wrap; gap: 6px 14px; font-size: 15px; }
-}
 </style>
-<link rel="stylesheet" href="theme.css?v=91d6e29a">
-<script src="app.js"></script>
+<link rel="stylesheet" href="theme.css?v=bff1a209">
+<script src="app.js?v=597e653d"></script>
 </head>
-<body>
-<div class="backdrop"><div class="ph on" id="ph"></div><div class="veil"></div></div>
+<body data-page="index">
 <header class="bar"><div class="bar-inner">
-  <nav class="nav"><a href="index.html" class="on">Главная</a><a href="films.html">Фильмы</a><a href="books.html">Книги</a><a href="mixes.html">Миксы</a><a href="lectures.html">Лекции</a><a href="health.html">Well-being</a><a href="pantry.html">Еда</a><a href="spend.html">Траты</a><a href="invest.html">Инвест</a><a href="reads.html">Читать</a><a href="french.html">Французский</a><a href="home.html">Дом</a></nav>
+  <nav class="nav" aria-label="Разделы сайта">
+    <a class="brand" href="index.html">Body Without Organs</a>
+    <div id="sections"><a href="index.html" class="on" aria-current="page">Главная</a><a href="films.html">Фильмы</a><a href="books.html">Книги</a><a href="mixes.html">Миксы</a><a href="lectures.html">Лекции</a><a href="health.html">Well-being</a><a href="pantry.html">Еда</a><a href="spend.html">Траты</a><a href="invest.html">Инвест</a><a href="reads.html">Читать</a><a href="french.html">Французский</a><a href="home.html">Дом</a></div>
+  </nav>
 </div></header>
 
 <main class="wrap">
-  <div class="greet"><h1 id="greet">Доброе утро</h1><p id="date"></p><p class="sys" id="sys" hidden></p>
-    <a class="annual" href="year.html" hidden>Твой 2026 <span aria-hidden="true">⟶</span></a>
+  <div class="greet">
+    <div class="intro">
+      <p id="date"></p>
+      <h1 id="greet">Доброе утро</h1>
+      <a class="annual" href="year.html" hidden>Твой 2026 <span aria-hidden="true">⟶</span></a>
+    </div>
+    <div class="mitosis" aria-hidden="true"></div>
+    <p class="sys" id="sys" hidden></p>
   </div>
   <div class="page">
     <div class="cards" id="cards"></div>
@@ -242,13 +205,34 @@
 <script src="rec.js"></script>
 <script>
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// Пиктограммы в строке прогноза. У незнакомого кода оставляем исходный значок сервера.
+const weatherIcon = (() => {
+  const sun = '<g stroke="var(--pencil)"><path d="M16 8C7 8 6 22 15 23S27 8 15 9M16 2v3M16 26v4M2 16h3M27 16h3M6 6l2 2M24 24l2 2M26 6l-2 2M8 24l-2 2"/></g>';
+  const cloud = '<path d="M8 21c-7 1-7-10 1-10 2-9 14-8 15 1 7-1 8 10-1 9L7 21"/>';
+  const rain = '<path d="m9 24-2 4m9-4-2 5m9-5-2 4"/>';
+  const snow = '<path d="M16 4v24M5 10l22 12M5 22l22-12M12 6l4 4 4-4M12 26l4-4 4 4M6 15l5-2-1-5M22 24l-1-5 5-2M6 17l5 2-1 5M22 8l-1 5 5 2"/>';
+  const part = '<g transform="translate(-2 -2) scale(.68)">' + sun + '</g><g transform="translate(2 7) scale(.95)">' + cloud + '</g>';
+  const shapes = new Map([
+    ['☀', sun], ['☁', cloud], ['🌤', part], ['⛅', part], ['🌦', part + rain],
+    ['🌧', cloud + rain], ['🌫', '<path d="M4 10h20M9 16h19M4 22h19"/>'], ['❄', snow],
+    ['🌨', cloud + '<path d="M9 26h.5M16 28h.5M23 25h.5" stroke-width="3"/>'],
+    ['⛈', cloud + '<path d="M18 17l-5 7h6l-5 6" stroke="var(--pencil)"/>']
+  ]);
+  return code => {
+    const icon = String(code || '').replaceAll('\uFE0F', '');
+    if (!shapes.has(icon)) return esc(icon);
+    return `<svg role="img" aria-label="${esc(code)}" viewBox="0 0 32 32" fill="none" stroke="currentColor"
+      stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${shapes.get(icon)}</svg>`;
+  };
+})();
+
 const { fmtDur } = Lect;
 if (new Date() < new Date('2027-02-01T00:00:00+03:00')) {
   document.querySelector('.annual').hidden = false;
 }
 const h = new Date().getHours();
 document.getElementById('greet').textContent = h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
-document.getElementById('date').textContent = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+document.getElementById('date').textContent = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>';
 // До девяти утра — спокойное: читать под ритмичный микс нельзя (тег calm в коллекции, mood у советов).
 const MORNING_UNTIL = 9;
@@ -270,11 +254,10 @@ j('/api/selfcheck', null).then(sc => {
 // Лекций на главной нет с 18.09.2026 (просьба пользователя): слушаются они только с телефона, где у них
 // свой таб, а на сайте — свой раздел в верхней панели. Здесь они только в «чем занять окно», как вариант
 // на вечер, — но это уже про свободное окно, а не про каталог.
-Promise.all([j('mixes.json', []), j('/api/backgrounds', []), j('/api/weather', null), j('books.json', []), j('/api/health', null), j('/api/mix-recs', null), j('/api/reads', null), j('/api/schedule', null), j('/api/french', null), j('/api/fit', null), j('/api/inbox', null), j('/api/french/one', null), j('/api/recs/race', null)]).then(([mixes, bgs, wx, books, hl, recs, reads, sched, fr, fit, inbox, frq, races]) => {
-  if (bgs.length) document.getElementById('ph').style.backgroundImage = `url("${bgs[Math.floor(Math.random() * bgs.length)]}")`;
+Promise.all([j('mixes.json', []), j('/api/weather', null), j('books.json', []), j('/api/health', null), j('/api/mix-recs', null), j('/api/reads', null), j('/api/schedule', null), j('/api/french', null), j('/api/fit', null), j('/api/inbox', null), j('/api/french/one', null), j('/api/recs/race', null)]).then(([mixes, wx, books, hl, recs, reads, sched, fr, fit, inbox, frq, races]) => {
   // День — левая колонка, полка — правая.
   const cards = [], shelf = [];
-  // Дела на сегодня — плашка над всем остальным: события Яндекс.Календаря (все календари, кроме чужих
+  // Расписание — плашка над всем остальным: события Яндекс.Календаря (все календари, кроме чужих
   // тренировок — их отсеивает сервер) и свободные окна дня. Утром это первое, что нужно видеть.
   // Рабочий блок 10:00–18:00 стоит в календаре каждый будний день и делом не является: если кроме него
   // на сегодня ничего нет, плашки нет вовсе — пустая полоса «Работа» каждое утро не нужна.
@@ -295,7 +278,7 @@ Promise.all([j('mixes.json', []), j('/api/backgrounds', []), j('/api/weather', n
     const more = [];
     if ((sc.free || []).length) more.push('свободно ' + sc.free.slice(0, 2).map(f => `${f.from}–${f.to}`).join(', '));
     if (!ahead.length && sc.tomorrow) more.push(`завтра с ${sc.tomorrow.from} — ${sc.tomorrow.title}`);
-    return `<div class="card c12 sc"><div class="eyebrow">Дела на сегодня${more.length ? ` <span class="more">${esc(more.join(' · '))}</span>` : ''}</div>
+    return `<div class="card c12 sc"><div class="eyebrow">Расписание${more.length ? ` <span class="more">${esc(more.join(' · '))}</span>` : ''}</div>
       <div class="chips">${sc.events.map(chip).join('')}</div></div>`;
   };
 
@@ -311,7 +294,7 @@ Promise.all([j('mixes.json', []), j('/api/backgrounds', []), j('/api/weather', n
     const more = [w.length, wx ? `${wx.icon} ${(wx.temp > 0 ? '+' : '') + wx.temp}°` : '',
       wx && wx.precip >= 20 ? `осадки ${wx.precip}%` : ''].filter(Boolean).join(' · ');
     const tile = p => {
-      const inner = `<div class="img">${p.image ? `<img src="${esc(p.image)}" alt="" onerror="this.remove()">` : (p.kind === 'walk' && wx ? wx.icon : '')}</div>
+      const inner = `<div class="img">${p.image ? `<img src="${esc(p.image)}" alt="" onerror="this.remove()">` : (p.kind === 'walk' && wx ? weatherIcon(wx.icon) : '')}</div>
         <div class="txt"><div class="t">${esc(p.title)}</div><div class="s">${esc(p.sub)}${p.fits === false ? ' · не влезет целиком' : ''}</div></div>`;
       // У прогулки ссылки нет: это не страница сайта, а совет выйти из дома.
       return p.url
@@ -331,10 +314,10 @@ Promise.all([j('mixes.json', []), j('/api/backgrounds', []), j('/api/weather', n
       ? `${wx.today.precipSum > 0 ? wx.today.precipSum + ' мм' : 'осадки'}, ${wx.today.precipProbMax}%${rainy.length ? ` в ${rainy[0].time}–${rainy[rainy.length - 1].time}` : ''}`
       : 'без осадков';
     cards.push(`<div class="card c12 wx"><div class="wxrow">
-        <span class="wxicon">${wx.now.icon}</span><span class="wxtemp">${sign(wx.now.temp)}</span>
+        <span class="wxicon">${weatherIcon(wx.now.icon)}</span><span class="wxtemp">${sign(wx.now.temp)}</span>
         <div class="wxtxt"><div class="t">${esc(wx.now.condition)}, ощущается ${sign(wx.now.feels)}</div>
-          <div class="s">${esc(wx.city)} · днём ${sign(wx.today.tmax)}, ночью ${sign(wx.today.tmin)} · ${wx.today.icon} ${precip} · ветер ${wx.now.wind} м/с</div></div>
-        <div class="hours">${wx.hours.slice(0, 12).map(h => `<div class="hr ${(h.precipProb || 0) >= 40 ? 'wet' : ''}"><div class="s">${h.time.slice(0, 2)}</div><div class="ic">${h.icon}</div><div class="t">${sign(h.temp).replace('°', '')}</div></div>`).join('')}</div>
+          <div class="s">${esc(wx.city)} · днём ${sign(wx.today.tmax)}, ночью ${sign(wx.today.tmin)} · ${precip} · ветер ${wx.now.wind} м/с</div></div>
+        <div class="hours">${wx.hours.slice(0, 12).map(h => `<div class="hr ${(h.precipProb || 0) >= 40 ? 'wet' : ''}"><div class="s">${h.time.slice(0, 2)}</div><div class="ic">${weatherIcon(h.icon)}</div><div class="t">${sign(h.temp).replace('°', '')}</div></div>`).join('')}</div>
       </div></div>`);
   }
   // Well-being — самая длинная запись дня и единственная на странице настоящая проза, поэтому она в колонке
@@ -491,9 +474,9 @@ Promise.all([j('mixes.json', []), j('/api/backgrounds', []), j('/api/weather', n
   const fq = frqItem(frq && frq.question);
   if (fq) shelf.push(fq);
 
-  document.getElementById('cards').innerHTML = cards.join('');
+  document.getElementById('cards').innerHTML = cards.length ? '<h2 class="day-head">Сегодня</h2>' + cards.join('') : '';
   document.getElementById('shelf').innerHTML = shelf.length
-    ? `<div class="shelf-head">Полка</div>${shelf.join('')}` : '';
+    ? `<h2 class="shelf-head">Полка</h2>${shelf.join('')}` : '';
   const call = (url, method, body) => fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
     .then(async r => { if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status); return r.json(); });
   const swap = (card, html) => { if (html) card.outerHTML = html; else card.remove(); };

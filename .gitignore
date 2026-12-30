@@ -30,3 +30,4 @@ data/selfcheck.json.tmp
 avito/watches/
 data/avito-watch.json
 data/avito-watch.json.tmp
+/generated_images/
