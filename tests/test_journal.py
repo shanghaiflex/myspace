@@ -13,6 +13,7 @@ import invest
 import load
 import reading
 import training
+import vitals
 import week
 
 
@@ -39,6 +40,63 @@ class Training(LocalData):
         calendar = patch.object(load, "calendar", return_value=[])
         self.calendar = calendar.start()
         self.addCleanup(calendar.stop)
+
+    def watch(self, days_ago, kind, minutes=30, meters=5000, hr=140, uid=None, **extra):
+        start = self.now - dt.timedelta(days=days_ago, hours=2)
+        item = dict(id=uid or f"{kind}-{days_ago}", workoutType=kind,
+                    start=H.iso(start), end=H.iso(start + dt.timedelta(minutes=minutes)),
+                    durationMinutes=minutes, distanceMeters=meters, averageHeartRate=hr, **extra)
+        H.ingest("workouts", {"items": [item]})
+
+    def test_attendance_windows_and_unrecorded_days(self):
+        for n in (0, 6, 7, 27, 28):
+            training.update(self.db, dict(self.entry, kind="tennis", day=str(self.day-dt.timedelta(days=n))), self.day)
+        self.watch(0, "HKWorkoutActivityType(rawValue: 48)")
+        self.watch(1, "tennis", minutes=4)
+        self.watch(2, "tableTennis")
+        self.watch(3, "snowSports")
+        self.watch(4, "downhillSkiing")
+        training.update(self.db, dict(self.entry, kind="tennis", day=str(self.day-dt.timedelta(days=2)),
+                                      action="skip"), self.day)
+        journal = training.journal(self.db, now=self.now)
+        self.assertEqual(journal["sports"]["tennis"], {"last": str(self.day), "n7": 2, "n28": 4})
+        self.assertEqual(journal["sports"]["crossCountrySkiing"]["n7"], 1)
+        self.assertNotIn("measured", journal["sports"]["tennis"])
+        self.assertIn("теннис 2/4", H.last_sports(self.db, self.day))
+        json.dumps(journal)
+
+    def test_only_similar_prior_days_in_pulse_comparison(self):
+        for n, hr in [(0, 130), (1, 150), (2, 142), (4, 140)]:
+            self.watch(n, "running", hr=hr, indoor=False)
+        self.watch(3, "running", hr=175, indoor=True)
+        self.watch(5, "running", minutes=40, indoor=False)
+        self.watch(6, "running", minutes=60, meters=10000, indoor=False)
+        self.watch(7, "running", hr=None, indoor=False)
+        self.watch(90, "running", indoor=False)
+        self.watch(-1, "running", indoor=False)
+        f = vitals.form(self.db, self.day)["running"]
+        self.assertEqual(f["n"], 8)
+        self.assertEqual(f["pulse"], {"days": 3, "hr": 142})
+        text = training.journal(self.db, now=self.now)["sports"]["running"]["measured"]
+        for term in ("6:00/км", "130 уд/мин", "142 уд/мин"):
+            self.assertIn(term, text)
+        self.assertIn(text, vitals.digest(self.db, self.day))
+        self.watch(1, "running", uid="also-day-1", indoor=False)
+        H.ingest("workouts", {"deleted": [{"id": "running-4"}]})
+        self.assertIsNone(vitals.form(self.db, self.day)["running"]["pulse"])
+        self.assertNotIn("обычно", training.journal(self.db, now=self.now)["sports"]["running"]["measured"])
+
+    def test_pool_open_water_cycling_and_missing_hr(self):
+        for n in range(4):
+            self.watch(n, "swimming", meters=1500, swimLocation="pool" if n < 3 else "openWater")
+            self.watch(n, "cycling", minutes=50, meters=20000, hr=125 if n else None)
+        fm = vitals.form(self.db, self.day)
+        self.assertIsNone(fm["swimming"]["pulse"])
+        self.assertIn("2:00/100м", vitals.measured_text(fm["swimming"]))
+        self.assertIsNone(fm["cycling"]["pulse"])
+        self.assertNotIn("пульс", vitals.measured_text(fm["cycling"]))
+        self.assertIn("24,0 км/ч", vitals.measured_text(fm["cycling"]))
+        self.assertEqual(H.pace("running", 29.999, 5000), "6:00/км")
 
     def test_calendar_is_a_question(self):
         self.calendar.return_value = [dict(date=self.day, kind="tennis", allday=False,

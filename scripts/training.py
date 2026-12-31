@@ -53,13 +53,18 @@ def additional(db, first, last, measured):
 
 def journal(db, day=None, now=None):
     import load as LD
+    import vitals
     now = now or dt.datetime.now(H.tz())
     today = now.date()
     date = dt.date.fromisoformat(day) if day else today
     if date > today:
         raise ValueError("Выберите дату не позднее сегодняшней")
     first = date - dt.timedelta(days=6)
-    days = H.daily(db, 7, date)
+    history = H.daily(db, 90, date, workouts_only=True)
+    days = history[:7]
+    sports = H.sport_counts(history)
+    for kind, form in vitals.form(db, date).items():
+        sports[kind]["measured"] = vitals.measured_text(form)
     recorded = {(d["date"], group(w["type"])) for d in days for w in H.real_workouts(d) if not w.get("manual")}
     rows = entries(db, first, date)
     known = {(r["day"], r["kind"]) for r in rows} | recorded
@@ -76,4 +81,4 @@ def journal(db, day=None, now=None):
         tips.setdefault(r["kind"], {"day": r["day"], "tip": r["tip"]})
     return {"today": str(today), "day": str(date), "kinds": {k: H.WORKOUT_RU[k] for k in KINDS},
             "rows": rows, "tips": tips, "watch": [k for d, k in recorded if d == str(date)],
-            "pending": pending[::-1], "count": sum(len(H.real_workouts(d)) for d in days)}
+            "sports": sports, "pending": pending[::-1], "count": sum(len(H.real_workouts(d)) for d in days)}

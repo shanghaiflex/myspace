@@ -45,6 +45,9 @@ FORM_MIN_HALF = 3
 FORM_KINDS = {"running": "бег", "swimming": "плавание", "cycling": "велосипед"}
 # Короче этого — не тренировка на форму, а дорога: городской велосипед до метро тянул медиану к 12 км/ч.
 FORM_MIN_M = {"running": 3000, "swimming": 400, "cycling": 15000}
+PACE_TOLERANCE = 0.05
+DISTANCE_TOLERANCE = 0.20
+MIN_PULSE_DAYS = 3
 VO2_BACK = 90
 WEIGHT_BACK = 30
 
@@ -135,15 +138,35 @@ def said_today(db, today):
     return H.local(first).strftime("%H:%M") if first else None
 
 
+def pulse_reference(kind, workouts):
+    """Медианы прошлых дней с близкими дистанцией и темпом. Последняя тренировка в базу не входит."""
+    last = workouts[-1]
+    if not last["hr"] or (kind == "swimming" and last["where"] not in ("pool", "openWater")):
+        return None
+    by_day = {}
+    for w in workouts[:-1]:
+        if (not w["hr"] or w["date"] >= last["date"] or w["where"] != last["where"]
+                or w["indoor"] != last["indoor"]
+                or abs(w["meters"] - last["meters"]) > last["meters"] * DISTANCE_TOLERANCE
+                or abs(w["per"] - last["per"]) > last["per"] * PACE_TOLERANCE):
+            continue
+        by_day.setdefault(w["date"], []).append(w["hr"])
+    if len(by_day) < MIN_PULSE_DAYS:
+        return None
+    return {"days": len(by_day), "hr": round(median([median(v) for v in by_day.values()]))}
+
+
 def form(db, today=None):
     """Темп по дисциплинам триатлона за FORM_DAYS: первая половина против второй, последняя тренировка."""
     today = today or dt.datetime.now(H.tz()).date()
-    since = dt.datetime.combine(today - dt.timedelta(days=FORM_DAYS), dt.time(0), H.tz())
-    half = today - dt.timedelta(days=FORM_DAYS // 2)
+    first = today - dt.timedelta(days=FORM_DAYS - 1)
+    since = dt.datetime.combine(first, dt.time(0), H.tz())
+    half = first + dt.timedelta(days=FORM_DAYS // 2)
     by = {}
     for r in H.rows(db, since, "workout"):
         k = H.workout_kind(r["kind"])
-        if k not in FORM_KINDS:
+        date = H.local(r["start"]).date()
+        if k not in FORM_KINDS or not first <= date <= today:
             continue
         raw = json.loads(r["data"])
         m, dist = r["value"] or 0, raw.get("distanceMeters") or 0
@@ -151,8 +174,10 @@ def form(db, today=None):
             continue
         # Для сравнения — минуты на единицу дистанции (для велосипеда наоборот, скорость), чтобы медиана была числом.
         per = m / (dist / (100 if k == "swimming" else 1000)) if k != "cycling" else dist / 1000 / (m / 60)
-        by.setdefault(k, []).append({"date": H.local(r["start"]).date(), "per": per, "text": H.pace(k, m, dist),
-                                     "km": round(dist / 1000, 2), "where": raw.get("swimLocation")})
+        hr = raw.get("averageHeartRate") or 0
+        by.setdefault(k, []).append({"date": date, "per": per, "text": H.pace(k, m, dist),
+                                     "meters": dist, "km": round(dist / 1000, 2), "where": raw.get("swimLocation"),
+                                     "indoor": raw.get("indoor"), "hr": round(hr) if hr > 0 else None})
     out = {}
     for k, ws in by.items():
         ws.sort(key=lambda w: w["date"])
@@ -160,16 +185,27 @@ def form(db, today=None):
         l = [w["per"] for w in ws if w["date"] >= half]
         early = median(e) if len(e) >= FORM_MIN_HALF else None
         late = median(l) if len(l) >= FORM_MIN_HALF else None
-        out[k] = {"n": len(ws), "km": round(sum(w["km"] for w in ws), 1), "last": ws[-1], "early": early, "late": late}
+        out[k] = {"n": len(ws), "km": round(sum(w["km"] for w in ws), 1), "last": ws[-1],
+                  "early": early, "late": late, "pulse": pulse_reference(k, ws)}
     return out
 
 
 def fmt_per(kind, v):
-    if v is None:
-        return "—"
-    if kind == "cycling":
-        return f"{v:.1f} км/ч".replace(".", ",")
-    return f"{int(v)}:{round(v % 1 * 60):02d}" + ("/100м" if kind == "swimming" else "/км")
+    return "—" if v is None else H.pace_text(kind, v)
+
+
+def measured_text(f):
+    """Одна и та же пара «темп и пульс» для дневника, часовой и недельной заметок."""
+    w, ref = f["last"], f["pulse"]
+    place = {"pool": "бассейн", "openWater": "открытая вода"}.get(w["where"])
+    if not place and w["indoor"]:
+        place = "в помещении"
+    parts = [f"{w['date']:%d.%m}", place, str(w["km"]).replace(".", ",") + " км", w["text"]]
+    if w["hr"]:
+        parts.append(f"средний пульс {w['hr']} уд/мин")
+    if ref:
+        parts.append(f"обычно {ref['hr']} уд/мин при похожем темпе и дистанции (медиана за {ref['days']} дн.)")
+    return " · ".join(p for p in parts if p)
 
 
 def trend(db, kind, back, today=None):
@@ -228,7 +264,7 @@ def digest(db=None, today=None):
             f = fm.get(k)
             if not f:
                 continue
-            s = f"{FORM_KINDS[k]}: {f['n']} трен., " + f"{f['km']} км".replace(".", ",") + f", последняя {f['last']['date']:%d.%m} {f['last']['text']}"
+            s = f"{FORM_KINDS[k]}: {f['n']} трен., " + f"{f['km']} км".replace(".", ",") + ", последняя " + measured_text(f)
             if f["early"] and f["late"]:
                 s += f"; медиана темпа {fmt_per(k, f['early'])} → {fmt_per(k, f['late'])}"
             parts.append(s)

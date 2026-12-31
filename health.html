@@ -71,7 +71,7 @@
   }
 </style>
 <link rel="stylesheet" href="journal.css?v=b388aafe">
-<script defer src="journal.js?v=e1eac566"></script>
+<script defer src="journal.js?v=1954ef0e"></script>
 <link rel="stylesheet" href="theme.css?v=3bc262c1">
 <script src="taste.js"></script>
 <script src="app.js?v=fa5e779f"></script>
@@ -109,7 +109,12 @@ const dt = s => s ? new Date(s) : null;
 const fmtTs = s => { const d = dt(s); return d ? d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '—'; };
 const ago = s => { const d = dt(s); if (!d) return 'данных ещё нет'; const m = Math.round((Date.now() - d) / 60000);
   return m < 2 ? 'только что' : m < 60 ? `${m} мин назад` : m < 1440 ? `${Math.round(m / 60)} ч назад` : `${Math.round(m / 1440)} дн назад`; };
-const wk = w => `${w.ru}${w.min ? " " + w.min + " мин" : ""}${w.manual ? " · вручную" : ""}${w.km ? ` · ${w.km} км` : ''}${w.hr ? ` · пульс ${w.hr}` : ''}${w.trivial ? ' · дорога' : ''}`;
+const wk = w => {
+  const label = w.ru + (w.manual ? ' · вручную' : '');
+  if (!w.trivial && ['tennis', 'crossCountrySkiing', 'snowSports'].includes(w.type)) return label;
+  return [label, w.min && `${w.min} мин`, w.km && `${w.km} км`, !w.trivial && w.pace,
+          w.hr && `пульс ${w.hr}`, w.trivial && 'дорога или короткая запись'].filter(Boolean).join(' · ');
+};
 
 let busy = false;
 // Советы по стартам стоят сразу под заметкой, а не под таблицей и историей (29.09.2026): внизу страницы

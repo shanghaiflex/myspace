@@ -26,6 +26,22 @@
     let data = await api('training'), edit = null, busy = false, expanded = page === 'health';
     const name = k => ({crossCountrySkiing:'Лыжи', tennis:'Теннис'})[k] || (data.kinds[k][0].toUpperCase() + data.kinds[k].slice(1));
     const find = (day, kind) => data.rows.find(r => r.day === day && r.kind === kind);
+    function activity() {
+      if (!data.sports) return '';
+      const {tennis, crossCountrySkiing: ski} = data.sports;
+      const frequency = s => (s.n28 ? `${s.n7 || 'нет отметок'} за 7 дней · ${s.n28} за 28 дней` : 'нет отметок за 28 дней')
+        + (s.last ? ` · последняя отметка ${human(s.last)}` : '');
+      const line = (kind, text) => `<p class="muted"><strong>${esc(name(kind))}</strong> · ${esc(text)}</p>`;
+      let html = line('tennis', frequency(tennis));
+      if (page === 'health') {
+        if (ski.last || [12, 1, 2, 3].includes(Number(data.day.slice(5, 7))))
+          html += line('crossCountrySkiing', frequency(ski));
+        for (const k of ['running', 'cycling', 'swimming']) {
+          if (data.sports[k].measured) html += line(k, data.sports[k].measured);
+        }
+      }
+      return html;
+    }
     function draw() {
       const current = data.day === data.today;
       const label = current ? 'Спорт' : human(data.day);
@@ -35,7 +51,7 @@
       };
       const prompt = data.pending[0];
       const details = edit && find(edit.day, edit.kind);
-      const suggestion = edit && data.tips[edit.kind];
+      const suggestion = edit && edit.kind !== 'tennis' && data.tips[edit.kind];
       const measured = edit && (details?.watch || (data.day === edit.day && data.watch.includes(edit.kind)));
       const recent = data.rows.filter(r => expanded || (r.day === data.day && r.confirmed));
       root.innerHTML = `<div class="jrow">
@@ -50,8 +66,9 @@
           </div>` : ''}
         ${prompt && !edit ? `<div class="jrow"><span>В календаре ${human(prompt.day)} · ${esc(data.kinds[prompt.kind])}. Было?</span>
           ${button('yes','Да')}${button('skip','Нет')}${button('hide','Позже','plain')}</div>` : ''}
-        ${!edit && current ? ['crossCountrySkiing','tennis'].map(k => data.tips[k] ?
-          `<p class="muted">${name(k)} · ${esc(data.tips[k].tip)}</p>` : '').join('') : ''}
+        ${!edit ? activity() : ''}
+        ${!edit && current && data.tips.crossCountrySkiing ?
+          `<p class="muted">Лыжи · ${esc(data.tips.crossCountrySkiing.tip)}</p>` : ''}
         ${edit ? `<form>
           <div class="jrow"><strong>${name(edit.kind)} · ${human(edit.day)}</strong>
           <span class="muted">${measured ? 'Есть запись часов' : details?.confirmed ? 'Отмечено вручную' : 'Ручная отметка'}</span></div>
@@ -97,7 +114,10 @@
         if (act.startsWith('edit-')) edit = data.rows[Number(act.slice(5))];
         if (act.startsWith('quick-')) {
           const kind = act.slice(6), day = data.day;
-          if (!find(day, kind) && !data.watch.includes(kind)) await save({kind, day}, 'save');
+          if (!find(day, kind)?.confirmed && !data.watch.includes(kind)) {
+            await save({kind, day}, 'save');
+            if (kind === 'tennis') return;
+          }
           edit = {day, kind};
         }
       });

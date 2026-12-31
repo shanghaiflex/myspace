@@ -19,6 +19,7 @@ Env: HEALTH_DB (default health.db next to serve.py), HEALTH_TZ (default WEATHER_
 HEALTH_BACKUP_DIR (default backups/ next to health.db).
 """
 import argparse, datetime as dt, json, os, re, sqlite3, statistics, sys
+from contextlib import closing
 from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -127,8 +128,7 @@ def ingest(sample_type, batch):
     items, deleted = batch.get("items") or [], batch.get("deleted") or []
     now = iso(utcnow())
     stats = {"inserted": 0, "updated": 0, "deleted": 0, "skipped": 0}
-    db = connect()
-    with db:
+    with closing(connect()) as db, db:
         for it in items:
             try:
                 if sample_type == "workouts":
@@ -208,19 +208,26 @@ def workout_kind(kind):
     return HK_RAW.get(int(m.group(1)), kind) if m else kind
 
 
+def pace_text(kind, value):
+    if kind == "cycling":
+        return f"{value:.1f} км/ч".replace(".", ",")
+    minutes, seconds = divmod(round(value * 60), 60)
+    return f"{minutes}:{seconds:02d}" + ("/100м" if kind == "swimming" else "/км")
+
+
 def pace(kind, minutes, meters):
     """Темп так, как его говорят вслух: бег — мин/км, плавание — мин/100 м, велосипед — км/ч. Без дистанции — None."""
     if not meters or not minutes or meters < 50:
         return None
     if kind == "running":
         p = minutes / (meters / 1000)
-        return f"{int(p)}:{round(p % 1 * 60):02d}/км" if 2.5 < p < 15 else None
+        return pace_text(kind, p) if 2.5 < p < 15 else None
     if kind == "swimming":
         p = minutes / (meters / 100)
-        return f"{int(p)}:{round(p % 1 * 60):02d}/100м" if 0.8 < p < 6 else None
+        return pace_text(kind, p) if 0.8 < p < 6 else None
     if kind == "cycling":
         v = meters / 1000 / (minutes / 60)
-        return f"{v:.1f} км/ч".replace(".", ",") if 5 < v < 60 else None
+        return pace_text(kind, v) if 5 < v < 60 else None
     return None
 
 
@@ -387,7 +394,7 @@ def sleep_key(s):
     return (end.date() + dt.timedelta(days=1 if end.hour >= SLEEP_EVENING else 0)).strftime("%Y-%m-%d")
 
 
-def daily(db, days, today=None):
+def daily(db, days, today=None, *, workouts_only=False):
     """Per-day table for the last `days` local days (newest first). Sleep counts on the morning it ended."""
     today = today or dt.datetime.now(tz()).date()
     first = today - dt.timedelta(days=days - 1)
@@ -398,7 +405,7 @@ def daily(db, days, today=None):
         out[d.strftime("%Y-%m-%d")] = {"date": d.strftime("%Y-%m-%d"), "dow": DOW[d.weekday()], "sleep": None, "rhr": None,
                                       "hrv": None, "hrvN": 0, "steps": None, "kcal": None, "workouts": []}
     buckets, sleep_rows = {}, []
-    for r in rows(db, since):
+    for r in rows(db, since, "workout" if workouts_only else None):
         if r["type"] == "sleep":
             sleep_rows.append(r)
         elif day_key(r["start"]) in out:
@@ -482,14 +489,26 @@ NORM_DAYS = 28
 HRV_MIN_N = 4   # меньше замеров за день — HRV дня это шум, а не состояние
 
 
-def last_sports(db, end):
-    latest = {}
-    for d in daily(db, 90, end):
+def sport_counts(days):
+    """Confirmed sessions only. `days` is newest first, including days without records."""
+    import training
+    counts = {k: {"n7": 0, "n28": 0, "last": None} for k in
+              ("tennis", "crossCountrySkiing", "running", "cycling", "swimming", "traditionalStrengthTraining")}
+    for i, d in enumerate(days):
         for w in real_workouts(d):
-            latest.setdefault(w["ru"], d["date"])
-    return "Последние подтверждения: " + ", ".join(
-        k + " — " + latest.get(k, "нет записи за 90 дней")
-        for k in ("плавание", "силовая", "бег", "велосипед", "теннис", "беговые лыжи"))
+            item = counts.get(training.group(w["type"]))
+            if item is not None:
+                item["last"] = item["last"] or d["date"]
+                item["n7"] += i < 7
+                item["n28"] += i < 28
+    return counts
+
+
+def last_sports(db, end):
+    counts = sport_counts(daily(db, 90, end, workouts_only=True))
+    latest = ", ".join(WORKOUT_RU[k] + " — " + (s["last"] or "нет записи за 90 дней") for k, s in counts.items())
+    totals = ", ".join(f"{WORKOUT_RU[k]} {s['n7']}/{s['n28']}" for k, s in counts.items())
+    return f"Последние подтверждения: {latest}\nОтметки за 7/28 дней (нет записи ≠ пропуск): {totals}"
 
 
 def norms(db, today=None, days=NORM_DAYS):
@@ -538,7 +557,8 @@ QUIET_HOURS = 4
 # два вызова Opus впустую. С 01 до 06 часовой агент молчит; кнопка «Обновить» (--force) работает всегда.
 NIGHT_SILENT = (1, MORNING_HOUR)
 EVENING_HOUR = 20
-GOAL_WORDS = {"плавание": r"плава|заплыв|бассейн", "силовые": r"силов"}
+GOAL_WORDS = {"плавание": r"плава|заплыв|бассейн", "силовые": r"силов",
+              "теннис": r"теннис|\bкорт", "беговые лыжи": r"лыж"}
 GOAL_REMIND_DAYS = 7
 RACE_PREP_HOUR = 19   # вечером накануне старта нужна заметка про подготовку, даже если день спокойный
 
